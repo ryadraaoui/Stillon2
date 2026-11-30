@@ -3,7 +3,7 @@ import { Logo, Swipe } from "./Brand";
 
 /**
  * The Still ON. sachet, rebuilt as live vector artwork from REF-02 / REF-03 / REF-04:
- * 5 × 7 cm, matte warm ivory, 4-side crimped seal, pink dashed tear line, Inter Tight, black + pink.
+ * 5 × 7 cm, matte warm ivory, 4-side crimped seal, pink dashed peel line, Inter Tight, black + pink.
  * Sized by its container width; every measurement inside is in container units so it stays exact at any size.
  */
 type Props = { className?: string; open?: boolean; side?: "front" | "back"; label?: string; style?: React.CSSProperties };
@@ -32,34 +32,34 @@ export const Sachet = forwardRef<HTMLDivElement, Props>(function Sachet({ classN
       className={`sachet ${className}`}
       style={style}
       role="img"
-      aria-label={label ?? "Still ON. sachet: bandelette énergisante, one energy strip. Tear here."}
+      aria-label={label ?? "Still ON. sachet: one energy strip. Peel here."}
     >
       <div className="sachet-3d" data-sachet-3d style={side === "back" ? { transform: "rotateY(180deg)" } : undefined} aria-hidden="true">
         <div className={`sachet-face sachet-front ${open ? "[&_.sachet-cap]:opacity-0" : ""}`}>
           <Shell>
             <Logo decorative className="top-[7.5%] !right-auto h-auto w-[62%]" />
             <p className="top-[22.5%] text-[6.5cqw] leading-[1.02] font-extrabold tracking-[-0.01em] uppercase">
-              Bandelette
+              Energy
               <br />
-              Énergisante
+              Strip
             </p>
             <p className="top-[37%] text-[4.3cqw] font-medium tracking-[-0.01em] text-grey/70">
-              <span className="font-semibold text-grey">1 bandelette</span> · energy strip
+              <span className="font-semibold text-grey">1 strip</span> · mint
             </p>
             <p className="top-[45.5%] flex items-center text-[11.4cqw] leading-none font-black tracking-[-0.03em]">
               F<Swipe className="ml-[1cqw] h-[7.6cqw] w-[17cqw]" />
             </p>
-            <p className="top-[56%] text-[11.4cqw] leading-none font-black tracking-[-0.045em] uppercase">L’ordinaire.</p>
+            <p className="top-[56%] text-[11.4cqw] leading-none font-black tracking-[-0.045em] uppercase">The ordinary.</p>
             <p className="bottom-[8.5%] text-[4.3cqw] font-extrabold tracking-[0.01em] uppercase">
-              Déchirer ici ↑ <span className="font-medium tracking-normal text-grey/70 normal-case">tear here</span>
+              Peel here ↑
             </p>
           </Shell>
         </div>
         <div className="sachet-face sachet-back">
           <Shell>
             {[
-              ["1", "Ouvre.", "open."],
-              ["2", "Sur la langue.", "on the tongue."],
+              ["1", "Peel.", ""],
+              ["2", "On the tongue.", ""],
               ["3", "On.", ""],
             ].map(([n, fr, en], i) => (
               <p key={n} className="flex items-baseline gap-[2.6cqw]" style={{ top: `${8 + i * 11.5}%` }}>
@@ -70,11 +70,11 @@ export const Sachet = forwardRef<HTMLDivElement, Props>(function Sachet({ classN
               </p>
             ))}
             <p className="top-[46%] text-[4.25cqw] leading-[1.45] font-medium tracking-[-0.01em] text-grey">
-              Caféine 50 mg · L-théanine 30 mg
+              Caffeine 40 mg · L-theanine 40 mg
               <br />
-              Vit. B6 1,3 mg · Vit. B12 20 mcg
+              Vitamin B12 2.4 mcg
               <br />
-              Saveur menthe · Mint
+              Mint · No sugar
             </p>
             <p className="top-[69%] border-[0.3cqw] border-dashed border-grey/50 py-[2cqw] text-center text-[3.6cqw] font-medium text-grey/80">Lot · EXP</p>
             <div className="bottom-[7.5%] flex items-end justify-between">

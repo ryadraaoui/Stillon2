@@ -19,6 +19,7 @@ export type TrackEvent =
   | "early_access_submit"
   | "early_access_success"
   | "early_access_error"
+  | "angle_view"
   | "waitlist_view"
   | "waitlist_submit"
   | "waitlist_success"

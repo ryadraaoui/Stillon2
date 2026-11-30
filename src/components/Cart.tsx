@@ -156,7 +156,7 @@ function CartDrawer() {
         aria-modal="true"
         aria-label="Your cart"
         data-lenis-prevent
-        className={`absolute top-0 right-0 flex h-full w-full max-w-[440px] flex-col bg-ivory shadow-2xl transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`absolute top-0 right-0 flex h-full w-full max-w-[440px] flex-col bg-ivory shadow-2xl transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+80px)]"}`}
       >
         <div className="flex items-center justify-between border-b border-ink/15 px-6 py-5">
           <h2 className="display text-2xl">

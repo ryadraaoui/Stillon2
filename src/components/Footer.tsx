@@ -43,7 +43,7 @@ export function Footer() {
       </div>
       <div className="mt-10 flex flex-col gap-2 border-t border-ink/15 pt-5 text-xs text-grey md:flex-row md:justify-between">
         <p>
-          © {new Date().getFullYear()} Still ON. · Contains caffeine: 50 mg per strip. Read the label before use.
+          © {new Date().getFullYear()} Still ON. · Contains caffeine: 40 mg per strip. Read the label before use.
         </p>
         <p className="flex gap-5">
           <Link href="/privacy" className="link-u">

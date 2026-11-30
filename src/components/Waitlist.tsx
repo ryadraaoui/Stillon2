@@ -52,7 +52,7 @@ function Countdown({ to }: { to: string }) {
   );
 }
 
-const TICKER = ["No water needed", "50 mg, clearly measured", "Pocket-sized", "Individually sealed", "Mint", "N°01"];
+const TICKER = ["No water needed", "40 mg, no guesswork", "Pocket-sized", "Individually sealed", "Mint", "N°01"];
 function Ticker({ className = "" }: { className?: string }) {
   const row = (
     <div className="flex shrink-0 items-center" aria-hidden="true">
@@ -201,7 +201,7 @@ export function Waitlist({ count, revealAt }: { count: number | null; revealAt: 
             </span>
           </p>
           <p data-wl-up className="mt-5 max-w-[46ch] text-[16px] leading-snug font-semibold text-ivory/80 md:text-[18px]">
-            A 50 mg caffeine strip that dissolves on your tongue. Join the waitlist: the launch date, the price and the first orders go to the list before anywhere else.
+            A 40 mg caffeine strip that dissolves on your tongue. Join the waitlist: the launch date, the price and the first orders go to the list before anywhere else.
           </p>
           <div data-wl-up data-wl-form id="join" className="mt-7 scroll-mt-[calc(var(--header-h)+24px)]">
             <WaitlistForm source="waitlist-hero" tone="dark" />

@@ -16,8 +16,8 @@ import { COMPARISON, USAGE_FACTS } from "@/config/copy";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
-  title: "Caffeine strips N°01 — Bandelettes énergisantes, mint",
-  description: "Caffeine, without the can. Dissolvable caffeine strips: 50 mg caffeine and 30 mg L-theanine per strip, no water needed. Mint. 30 individually sealed sachets per box.",
+  title: "Caffeine strips N°01 — Energy strips, mint",
+  description: "Caffeine, without the can. Dissolvable caffeine strips: 40 mg caffeine and 40 mg L-theanine per strip, no water needed. Mint. 30 individually sealed sachets per box.",
   alternates: { canonical: "/products/energy-strips" },
 };
 
@@ -29,7 +29,7 @@ export default async function ProductPage({ searchParams }: PageProps<"/products
     "@context": "https://schema.org",
     "@type": "Product",
     name: `Still ON. ${PRODUCT.nameFr} ${PRODUCT.number} — ${PRODUCT.nameEn}`,
-    description: "Dissolvable caffeine strips. 50 mg caffeine and 30 mg L-theanine per strip. Mint. 30 individually sealed sachets per box.",
+    description: "Dissolvable caffeine strips. 40 mg caffeine and 40 mg L-theanine per strip. Mint. 30 individually sealed sachets per box.",
     brand: { "@type": "Brand", name: SITE.name },
     url: `${SITE.url}/products/energy-strips`,
     ...(live ? { offers: { "@type": "Offer", price: (commerce.price.amount / 100).toFixed(2), priceCurrency: commerce.price.currency.toUpperCase(), availability: "https://schema.org/InStock", url: `${SITE.url}/products/energy-strips` } } : {}),
@@ -59,12 +59,12 @@ export default async function ProductPage({ searchParams }: PageProps<"/products
           </div>
           <div className="min-w-0 md:py-4">
             <p className="eyebrow mb-4 text-grey">
-              {PRODUCT.number} · {PRODUCT.flavourFr} · {PRODUCT.flavourEn} · {PRODUCT.count} strips per box
+              {PRODUCT.number} · {PRODUCT.flavourEn} · {PRODUCT.count} strips per box
             </p>
             <h1 className="display text-[13vw] md:text-[5.2vw]">
-              Bandelettes
+              Energy
               <br />
-              énergisantes<span className="text-pink">.</span>
+              strips<span className="text-pink">.</span>
             </h1>
             <p className="display mt-4 text-[22px] md:text-[26px]">
               Caffeine, without the can<span className="text-pink">.</span>
@@ -92,7 +92,7 @@ export default async function ProductPage({ searchParams }: PageProps<"/products
                 {FORMULA.map((f) => (
                   <tr key={f.en} className="border-b border-ink/15">
                     <th scope="row" className="py-4 text-[15px] font-bold">
-                      {f.en} <span className="font-normal text-grey">/ {f.fr}</span>
+                      {f.en}
                     </th>
                     <td className="py-4 text-right text-[15px] font-black tabular-nums">
                       {f.amount} {f.unit}
@@ -135,7 +135,7 @@ export default async function ProductPage({ searchParams }: PageProps<"/products
             <h2 className={h2}>Safety</h2>
             <div className="rounded-2xl border border-ink/15 p-5 text-[15px] text-grey">
               <p>
-                <strong className="text-ink">Contains caffeine: 50 mg per strip.</strong> Count it against the rest of your day. Always read and follow the label on the pack.
+                <strong className="text-ink">Contains caffeine: 40 mg per strip.</strong> Do not exceed 2 strips in 24 hours. Always read and follow the label on the pack.
               </p>
               <p className="mt-2">If you are sensitive to caffeine or unsure whether this product is right for you, ask a health professional first.</p>
             </div>

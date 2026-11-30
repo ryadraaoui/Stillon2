@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { money, priceFor, unitLabel, type Interval, type Offer, type OfferId, type PurchaseType } from "@/config/offers";
 import Link from "next/link";
 import { track } from "@/lib/track";
+import { readAttribution } from "@/lib/attribution";
 import { useCart } from "./Cart";
 import { Box3D } from "./Box3D";
 import { getLenis } from "./SmoothScroll";
@@ -119,9 +120,9 @@ function BagPanel({ offers, currency }: { offers: Offer[]; currency: string }) {
     if (busy) return;
     setBusy(true);
     setError(null);
-    track("checkout_start", { lines: lines.length, units: count });
+    track("checkout_start", { lines: lines.length, units: count, angle: readAttribution().angle ?? "none" });
     try {
-      const res = await fetch("/api/shopify/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lines: lines.map((l) => ({ offer: l.offer, purchaseType: l.type, interval: l.interval ?? undefined, quantity: l.qty })) }) });
+      const res = await fetch("/api/shopify/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ attribution: readAttribution(), lines: lines.map((l) => ({ offer: l.offer, purchaseType: l.type, interval: l.interval ?? undefined, quantity: l.qty })) }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.url) throw new Error(data.error ?? "We couldn't start checkout. Nothing was charged.");
       window.location.assign(data.url);
@@ -142,7 +143,7 @@ function BagPanel({ offers, currency }: { offers: Offer[]; currency: string }) {
         aria-label="Your bag"
         data-lenis-prevent
         data-testid="bag"
-        className={`absolute inset-y-2 right-2 flex w-[calc(100%-16px)] max-w-[460px] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_24px_80px_-20px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:inset-y-3 sm:right-3 ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+24px)]"}`}
+        className={`absolute inset-y-2 right-2 flex w-[calc(100%-16px)] max-w-[460px] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_24px_80px_-20px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:inset-y-3 sm:right-3 ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+120px)]"}`}
       >
         <div className="flex items-center justify-between px-6 pt-6 pb-4">
           <h2 className="display text-[28px]">

@@ -2,6 +2,7 @@
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { track } from "@/lib/track";
+import { readAttribution } from "@/lib/attribution";
 
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"] as const;
 const SITE_LINK = "/waitlist";
@@ -50,7 +51,7 @@ export function WaitlistForm({ source, tone = "dark", size = "lg", autoFocus = f
     setState("busy");
     track("waitlist_submit", { source });
     try {
-      const res = await fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, source, company, consent, utm: readUtm() }) });
+      const res = await fetch("/api/notify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, source, company, consent, utm: { ...readUtm(), ...readAttribution() } }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "We couldn't add you just now. Please try again.");
       setMsg(data.already ? "You were already on the list. Still counts." : "");

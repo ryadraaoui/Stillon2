@@ -12,7 +12,7 @@ import closing from "@/assets/bw-closing.webp";
 
 /** Section 04. The formula as printed on pack: two leads set large, the rest in one line. */
 export function Formula() {
-  const [caf, the, b6, b12] = FORMULA;
+  const [caf, the, b12] = FORMULA;
   return (
     <section id="formula" className="wrap bg-ivory py-24 md:py-32">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -38,14 +38,14 @@ export function Formula() {
               <span className="ml-1 text-[0.2em] font-extrabold tracking-normal">{f.unit}</span>
             </dd>
             <dt className="mt-5 text-2xl font-black uppercase md:text-3xl">
-              {f.en} <span className="text-base font-medium text-grey normal-case">/ {f.fr}</span>
+              {f.en}
             </dt>
             <dd className="mt-2 max-w-[40ch] text-[15px] text-grey">{f.note}</dd>
           </Reveal>
         ))}
       </dl>
       <p className="border-t border-ink/15 pt-6 text-[15px] font-bold">
-        Also in every strip: vitamin B6 {b6.amount} {b6.unit} · vitamin B12 {b12.amount} {b12.unit} · {PRODUCT.flavourEn.toLowerCase()} flavour.
+        Also in every strip: vitamin B12 {b12.amount} {b12.unit} · no sugar · {PRODUCT.flavourEn.toLowerCase()} flavour.
       </p>
       <p className="mt-6 flex max-w-[60ch] items-start gap-3 text-[15px]" data-testid="rtb">
         <span aria-hidden="true" className="mt-[0.45em] h-2 w-2 flex-none rounded-full bg-pink" />

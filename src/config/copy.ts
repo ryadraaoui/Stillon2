@@ -16,10 +16,10 @@ export const MESSAGE = {
 } as const;
 
 export type Benefit = { id: "no-water" | "measured" | "pocket" | "sealed"; title: string; line: string; source: string };
-/** The four functional benefits. Zero sugar is deliberately absent: nothing in the reference pack verifies it. */
+/** The four functional benefits. Facts per brand/PRODUCT_AND_CLAIMS.md. */
 export const BENEFITS: Benefit[] = [
   { id: "no-water", title: "No water needed.", line: "No cup. No can. No mixing.", source: "Pack directions: “One strip on the tongue. Let it dissolve.”" },
-  { id: "measured", title: "50 mg. Clearly measured.", line: "A known amount in every strip.", source: "Sachet back and box back: Caféine 50 mg per strip." },
+  { id: "measured", title: "40 mg. No guesswork.", line: "A known amount in every strip.", source: "Final back label: caffeine 40 mg per strip." },
   { id: "pocket", title: "Pocket-sized caffeine.", line: "5 × 7 cm. Small enough to come along.", source: "Sachet spec: 50 × 70 mm (founder; supplier to confirm)." },
   { id: "sealed", title: "Individually sealed.", line: "One strip per sachet. Thirty to a box.", source: "Sachet spec: 4-side seal, one strip per sachet, 30 per box." },
 ];
@@ -34,7 +34,7 @@ export const USAGE_FACTS: { label: string; value: string | null; source?: string
   { label: "Texture", value: null },
   { label: "Aftertaste", value: null },
   { label: "Storage", value: null },
-  { label: "Sugar", value: null },
+  { label: "Sugar", value: "None", source: "Founder confirmed 2026-11-22" },
 ];
 
 /**
@@ -47,7 +47,7 @@ export const COMPARISON = {
     ["Needs a drink", "No. The strip is the serving", "It is the drink", "It is the drink"],
     ["Preparation", "Open the sachet", "Brewed or bought", "Opened"],
     ["What you carry", "A 5 × 7 cm sachet", "A cup or flask", "A can or bottle"],
-    ["Caffeine per serving", "50 mg, printed on every sachet", "Varies with the drink and its size", "Stated on the pack; varies by product"],
+    ["Caffeine per serving", "40 mg, printed on every sachet", "Varies with the drink and its size", "Stated on the pack; varies by product"],
   ],
   note: "Coffee and energy drinks travel too, and plenty of products state their caffeine. The difference here is the format: a strip instead of a drink.",
 } as const;

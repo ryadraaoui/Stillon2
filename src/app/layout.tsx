@@ -15,7 +15,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "Still ON. — Caffeine, without the can", template: "%s — Still ON." },
-  description: "Caffeine, without the can. Still ON. is a dissolvable caffeine strip: 50 mg per strip, no water needed, pocket-sized. Get early access.",
+  description: "Caffeine, without the can. Still ON. is a dissolvable caffeine strip: 40 mg per strip, no water needed, pocket-sized. Get early access.",
   applicationName: "Still ON.",
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: "Still ON.", title: "Still ON. — The day isn't done.", description: "Caffeine, without the can. Dissolvable caffeine strips. Get early access.", locale: "en_US", url: "/" },

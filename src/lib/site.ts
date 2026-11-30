@@ -15,9 +15,9 @@ export const CTA = "Get early access";
 export const PRODUCT = {
   slug: "energy-strips",
   number: "N°01",
-  nameFr: "Bandelettes énergisantes",
+  nameFr: "Energy strips",
   nameEn: "Energy strips",
-  flavourFr: "Menthe",
+  flavourFr: "Mint",
   flavourEn: "Mint",
   count: 30,
   box: { w: 80, d: 35, h: 110 }, // mm, supplier dieline
@@ -26,12 +26,11 @@ export const PRODUCT = {
   // disagree. Add them here once the manufacturer file confirms one.
 };
 
-/** As printed on the back of the sachet (REF-03). The two leads first. */
+/** As on the final back label (brand/PRODUCT_AND_CLAIMS.md, confirmed). The two leads first. */
 export const FORMULA = [
-  { amount: "50", unit: "mg", fr: "Caféine", en: "Caffeine", note: "50 mg in every strip. The number is printed on the sachet, so you always know what you took." },
-  { amount: "30", unit: "mg", fr: "L-théanine", en: "L-theanine", note: "An amino acid found naturally in tea leaves. 30 mg in every strip." },
-  { amount: "1.3", unit: "mg", fr: "Vitamine B6", en: "Vitamin B6", note: "" },
-  { amount: "20", unit: "mcg", fr: "Vitamine B12", en: "Vitamin B12", note: "" },
+  { amount: "40", unit: "mg", fr: "Caffeine", en: "Caffeine", note: "40 mg in every strip. Less than a typical cup of coffee, and printed on every sachet." },
+  { amount: "40", unit: "mg", fr: "L-theanine", en: "L-theanine", note: "An amino acid found naturally in tea leaves. 40 mg in every strip." },
+  { amount: "2.4", unit: "mcg", fr: "Vitamin B12", en: "Vitamin B12", note: "100% of the daily value, as methylcobalamin." },
 ] as const;
 
 export const NAV = [
@@ -41,14 +40,14 @@ export const NAV = [
 ] as const;
 
 export const FAQ = [
-  { q: "What is Still ON.?", a: "Caffeine, without the can. A thin white strip that dissolves on your tongue, with 50 mg of caffeine and 30 mg of L-theanine, sealed in its own sachet." },
+  { q: "What is Still ON.?", a: "Caffeine, without the can. A thin white strip that dissolves on your tongue, with 40 mg of caffeine and 40 mg of L-theanine, sealed in its own sachet." },
   { q: "Why a strip instead of coffee or an energy drink?", a: "Because sometimes you want the caffeine and not the drink. A strip needs no cup, no can and no mixing, it fits in a pocket, and the amount is printed on every sachet. Coffee and energy drinks are still coffee and energy drinks; this is a different format, not a verdict on them." },
   { q: "Do I need water?", a: "No. The directions are to place one strip on your tongue and let it dissolve." },
-  { q: "How do I take it?", a: "Open the sachet. Place the strip on your tongue. Let it dissolve." },
-  { q: "What is in one strip?", a: "Caffeine 50 mg, L-theanine 30 mg, vitamin B6 1.3 mg and vitamin B12 20 mcg. The amounts are printed on the back of every sachet." },
+  { q: "How do I take it?", a: "Peel the sachet open. Place the strip on your tongue. Let it dissolve." },
+  { q: "What is in one strip?", a: "Caffeine 40 mg, L-theanine 40 mg and vitamin B12 2.4 mcg. No sugar. The amounts are printed on the back of every sachet." },
   { q: "What does it taste like?", a: "Mint. One flavour, N°01." },
   { q: "How big is the sachet?", a: "5 × 7 cm, smaller than a credit card." },
   { q: "What comes in a box?", a: "30 strips, each sealed in its own sachet, in an 80 × 35 × 110 mm box." },
   { q: "Can I buy it now?", a: "Not yet. Still ON. is in prelaunch. Get early access and we will email you when it is available, with the price." },
-  { q: "How much caffeine is that?", a: "50 mg per strip. Count it against the rest of your day. If you are sensitive to caffeine or unsure whether it is right for you, ask a health professional first." },
+  { q: "How much caffeine is that?", a: "40 mg per strip, less than a typical cup of coffee. Do not exceed 2 strips in 24 hours (80 mg). Not recommended for children, people who are pregnant or nursing, or those sensitive to caffeine." },
 ] as const;

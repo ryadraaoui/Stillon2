@@ -190,7 +190,7 @@ export function Header() {
       <header ref={shell} className="nav-shell" data-hidden="false" data-testid="nav-shell">
         <div ref={capsule} className="nav-capsule grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-2 lg:px-8" data-tone="light" data-testid="nav-capsule">
           <div data-zone className="nav-zone flex items-center justify-self-start">
-            <nav aria-label="Primary" className="hidden items-center gap-10 lg:flex">
+            <nav aria-label="Primary" className={`hidden items-center gap-10 ${pathname?.startsWith("/go/") ? "" : "lg:flex"}`}>
               {left.map(link)}
             </nav>
             <button ref={toggle} type="button" className="grid h-11 w-11 place-items-center rounded-full lg:hidden" aria-expanded={menu} aria-controls="mobile-menu" aria-label={menu ? "Close menu" : "Open menu"} onClick={() => setMenu((m) => !m)}>
@@ -208,7 +208,7 @@ export function Header() {
             </Link>
           </div>
           <div data-zone className="nav-zone flex items-center gap-8 justify-self-end">
-            <nav aria-label="Secondary" className="hidden items-center gap-10 lg:flex">
+            <nav aria-label="Secondary" className={`hidden items-center gap-10 ${pathname?.startsWith("/go/") ? "" : "lg:flex"}`}>
               {right.map(link)}
             </nav>
             {live ? (
@@ -226,6 +226,10 @@ export function Header() {
             ) : pathname === "/waitlist" ? (
               <a href="#join" className="nav-cta">
                 Join the list
+              </a>
+            ) : pathname?.startsWith("/go/") ? (
+              <a href="#buy" className="nav-cta">
+                {commerce.mode === "shopify" ? "Pre-order" : "Get it first"}
               </a>
             ) : (
               <Link href={EARLY_ACCESS} className="nav-cta">

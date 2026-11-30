@@ -46,7 +46,7 @@ export async function POST(req: Request) {
   // utm_* from the landing link (e.g. the Instagram bio), so Klaviyo can tell which post brought each signup
   const utm: Record<string, string> = {};
   if (body.utm && typeof body.utm === "object") {
-    for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+    for (const k of ["angle", "utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
       const v = (body.utm as Record<string, unknown>)[k];
       if (typeof v === "string" && v.trim()) utm[k] = v.trim().slice(0, 80);
     }

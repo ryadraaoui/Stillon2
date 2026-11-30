@@ -19,7 +19,7 @@ export function Box3D({ className = "" }: { className?: string }) {
     ref.current?.style.removeProperty("--rx");
   };
   return (
-    <div ref={ref} onPointerMove={move} onPointerLeave={leave} className={`box3d ${className}`} role="img" aria-label="Still ON. box N°01: bandelettes énergisantes, caffeine + L-theanine, mint, 30 strips">
+    <div ref={ref} onPointerMove={move} onPointerLeave={leave} className={`box3d ${className}`} role="img" aria-label="Still ON. box N°01: energy strips, caffeine + L-theanine, mint, 30 strips">
       <div className="box3d-shadow" />
       <div className="box3d-inner" aria-hidden="true">
         <div className="box3d-face box3d-front px-[7cqw] pt-[7.5cqw]">
@@ -27,17 +27,16 @@ export function Box3D({ className = "" }: { className?: string }) {
             <Logo decorative className="h-auto w-[52cqw]" />
             <span className="pt-[2cqw] text-[2.6cqw] font-extrabold">N°01</span>
           </div>
-          <p className="mt-[5.5cqw] text-[5.5cqw] leading-none font-black tracking-[-0.03em] uppercase">Bandelettes énergisantes</p>
+          <p className="mt-[5.5cqw] text-[5.5cqw] leading-none font-black tracking-[-0.03em] uppercase">Energy strips</p>
           <p className="mt-[1.6cqw] text-[2.9cqw] font-semibold tracking-[-0.01em]">
-            Caféine + L-théanine · Menthe · <span className="font-medium text-grey/70">Energy strips</span>
+            Caffeine + L-theanine · Mint · <span className="font-medium text-grey/70">30 strips</span>
           </p>
           <p className="mt-[14cqw] flex items-center text-[19cqw] leading-none font-black">
             F<Swipe className="ml-[2cqw] h-[13cqw] w-[58cqw]" />
           </p>
-          <p className="mt-[1cqw] text-[15.6cqw] leading-none font-black tracking-[-0.055em] uppercase">L’ordinaire.</p>
-          <p className="mt-[1.5cqw] text-[2.8cqw] font-medium text-grey/80">the ordinary.</p>
+          <p className="mt-[1cqw] text-[15.6cqw] leading-none font-black tracking-[-0.055em] uppercase">The ordinary.</p>
           <div className="absolute inset-x-[7cqw] bottom-[7cqw] flex justify-between border-t-[0.4cqw] border-ink pt-[2.4cqw] text-[2.7cqw] font-extrabold tracking-[0.02em] uppercase">
-            <span>Menthe · Mint</span>
+            <span>Mint</span>
             <span>30 bandelettes · strips</span>
           </div>
         </div>

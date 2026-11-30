@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const WHY = [
   ["The day moved.", "Work, training, travel, whatever comes after. Most days no longer happen in one place."],
   ["The caffeine didn’t.", "It still mostly comes as a drink: a cup to find, a can to carry, something to finish."],
-  ["So we made it smaller.", "One thin strip with 50 mg of caffeine, sealed in a sachet smaller than a credit card. On your tongue, and it dissolves."],
+  ["So we made it smaller.", "One thin strip with 40 mg of caffeine, sealed in a sachet smaller than a credit card. On your tongue, and it dissolves."],
 ] as const;
 
 export default function Story() {
