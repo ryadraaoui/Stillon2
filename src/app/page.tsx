@@ -1,23 +1,13 @@
-import { Hero } from "@/components/Hero";
-import { ProductReveal } from "@/components/ProductReveal";
-import { Campaign } from "@/components/Campaign";
-import { Closing, Conversion, Formula } from "@/components/Sections";
-import { getCommerce } from "@/lib/commerce";
+import { Home } from "@/components/Home";
 import { SITE } from "@/lib/site";
 
-/** Six sections: hero → product reveal (with usage) → campaign → formula → offer + early access → closing. */
-export default async function Home() {
-  const commerce = await getCommerce();
+/** Short homepage: what it is → why → how → when → buy → answers → closer. */
+export default function Page() {
   const ld = { "@context": "https://schema.org", "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/icon.svg` };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <Hero />
-      <ProductReveal />
-      <Campaign />
-      <Formula />
-      <Conversion live={commerce.mode === "live"} shop={commerce.mode === "shopify"} />
-      <Closing />
+      <Home />
     </>
   );
 }

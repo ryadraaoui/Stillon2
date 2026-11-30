@@ -41,7 +41,7 @@ for (const [n, vp] of sizes) {
   await p.click(".wl-sticky a"); await p.waitForTimeout(1600); const top = await p.evaluate(() => document.getElementById("join").getBoundingClientRect().top); ok("join bar scrolls back to the form", top > -40 && top < 400, String(Math.round(top)));
   await p.context().close(); }
 { const p = await mk({ width: 1440, height: 900 }, true); await p.goto(base + "/waitlist", { waitUntil: "networkidle" }); ok("reduced motion: headline visible", await p.locator("h1").isVisible()); await p.context().close(); }
-{ const p = await mk({ width: 1440, height: 900 }); await p.goto(base + "/", { waitUntil: "networkidle" }); ok("homepage still renders", (await p.locator("h1").innerText()).toLowerCase().includes("day")); await p.context().close(); }
+{ const p = await mk({ width: 1440, height: 900 }); await p.goto(base + "/", { waitUntil: "networkidle" }); ok("homepage still renders", (await p.locator("h1").innerText()).toLowerCase().includes("without")); await p.context().close(); }
 ok("no page errors", errs.length === 0, errs.slice(0, 3).join(" | "));
 console.log(res.join("\n")); console.log(`\n${res.filter((r) => r.startsWith("PASS")).length}/${res.length} pass`);
 await b.close();

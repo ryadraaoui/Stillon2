@@ -21,9 +21,9 @@ ok("unknown angle is 404", (await fetch(`${base}/go/nope`)).status === 404);
 if (shop) {
   const p = await mk({ width: 1440, height: 900 });
   await p.goto(`${base}/go/day-isnt-done?utm_source=meta&utm_campaign=angle-test&utm_content=ad3`, { waitUntil: "networkidle" });
-  const prices = await p.locator('[data-testid="angle-offers"] [data-price]').allInnerTexts(); ok("Shopify prices on the angle page, 1 or 2 boxes only", prices.join(",") === "$41,$72", prices.join(","));
-  await p.locator('[data-testid="angle-offers"] button').nth(1).click();
-  await p.click('[data-testid="angle-preorder"]'); await p.waitForTimeout(600);
+  const prices = await p.locator('[data-testid="buy-offers"] [data-price]').allInnerTexts(); ok("Shopify prices on the angle page, 1 or 2 boxes only", prices.join(",") === "$41,$72", prices.join(","));
+  await p.locator('[data-testid="buy-offers"] button').nth(1).click();
+  await p.click('[data-testid="buy-preorder"]'); await p.waitForTimeout(600);
   ok("pre-order opens the bag with the 2-box bundle", /everyday|2 boxes/i.test(await p.locator('[data-testid="bag"]').innerText()));
   await p.click('[data-testid="bag"] button:has-text("Secure checkout")'); await p.waitForURL("**/checkout-mock/**", { timeout: 10000 }).catch(() => null);
   const last = await (await fetch(shopMock + "/__last")).json();

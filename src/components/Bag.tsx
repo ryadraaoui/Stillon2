@@ -4,6 +4,7 @@ import { money, priceFor, unitLabel, type Interval, type Offer, type OfferId, ty
 import Link from "next/link";
 import { track } from "@/lib/track";
 import { readAttribution } from "@/lib/attribution";
+import { EARLY_ACCESS } from "@/lib/site";
 import { useCart } from "./Cart";
 import { Box3D } from "./Box3D";
 import { getLenis } from "./SmoothScroll";
@@ -160,7 +161,7 @@ function BagPanel({ offers, currency }: { offers: Offer[]; currency: string }) {
               Nothing yet<span className="text-pink">.</span>
             </p>
             <p className="text-[15px] text-grey">Pick your pace and it lands here.</p>
-            <Link href="/#early-access" onClick={close} className="btn btn-ink">
+            <Link href={EARLY_ACCESS} onClick={close} className="btn btn-ink">
               See the bundles
             </Link>
           </div>

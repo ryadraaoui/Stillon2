@@ -9,7 +9,7 @@ export const SITE = {
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "",
 };
 
-export const EARLY_ACCESS = "/#early-access";
+export const EARLY_ACCESS = "/#buy";
 export const CTA = "Get early access";
 
 export const PRODUCT = {
