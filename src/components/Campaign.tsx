@@ -1,28 +1,27 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
 import Image, { type StaticImageData } from "next/image";
-import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { CtaText } from "./Cart";
-import { EARLY_ACCESS } from "@/lib/site";
+import { track } from "@/lib/track";
 import { Logo } from "./Brand";
-import { Sachet } from "./Sachet";
 import cyclist from "@/assets/bw-cyclist.webp";
 import boxer from "@/assets/bw-boxer.webp";
 import runner from "@/assets/bw-runner.webp";
+import shades from "@/assets/bw-shades.webp";
+import sachet from "@/assets/product/sachet.webp";
 
 gsap.registerPlugin(ScrollTrigger);
-const H = "h-[66svh] md:h-[76svh]";
+const H = "h-[58svh] md:h-[74svh]";
 
-function Photo({ src, alt, n, label, wide = false }: { src: StaticImageData; alt: string; n: string; label: string; wide?: boolean }) {
+function Photo({ src, alt, n, label }: { src: StaticImageData; alt: string; n: string; label: string }) {
   return (
-    <figure data-nav-tone="dark" className={`relative ${H} overflow-hidden bg-bone`} style={{ aspectRatio: wide ? "1 / 1.02" : `${src.width} / ${src.height}` }}>
-      {/* the image is wider than its frame so it can drift as the reel moves */}
+    <figure className={`relative ${H} overflow-hidden bg-bone`} style={{ aspectRatio: `${src.width} / ${src.height}` }}>
+      {/* wider than its frame so it can drift while the reel moves */}
       <div data-drift className="absolute inset-y-0 -left-[9%] w-[118%]">
-        <Image src={src} alt={alt} fill sizes="(max-width: 768px) 90vw, 60vw" className="object-cover" />
+        <Image src={src} alt={alt} fill sizes="(max-width: 768px) 80vw, 40vw" className="object-cover" />
       </div>
-      <figcaption className="eyebrow absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-white/90 px-3 py-2 backdrop-blur">
+      <figcaption className="absolute bottom-4 left-4 flex items-center gap-2 bg-ivory px-3 py-2 text-[12px] font-black tracking-[0.04em] uppercase">
         <span className="text-pinkdeep">{n}</span> {label}
       </figcaption>
     </figure>
@@ -30,45 +29,42 @@ function Photo({ src, alt, n, label, wide = false }: { src: StaticImageData; alt
 }
 
 /**
- * Experience 05. The campaign as a horizontal reel: oversized type, three athletes, two posters.
- * Desktop: vertical scroll drives the reel while the section is pinned; images drift inside their frames and
- * the headline travels at its own speed. Touch and reduced motion: a native swipeable, snapping row. Nothing is trapped.
+ * The lifestyle moment, recovered from the original site: the campaign as a horizontal reel.
+ * Desktop: the section pins and vertical scroll moves the reel; photos drift inside their frames.
+ * Phones, tablets and reduced motion: a native swipeable row that snaps. Nothing traps the scroll.
  */
-export function Campaign() {
+export function CampaignReel({ cta }: { cta: string }) {
   const root = useRef<HTMLElement>(null);
-  // layout effect: GSAP must restore the DOM (pin spacer) before React removes it on navigation
   useLayoutEffect(() => {
     const el = root.current!;
     const mm = gsap.matchMedia();
     mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
-      const track = el.querySelector<HTMLElement>("[data-track]")!;
-      track.classList.add("is-pinned");
-      const dist = () => track.scrollWidth - window.innerWidth;
-      const reel = gsap.to(track, {
+      const track$ = el.querySelector<HTMLElement>("[data-track]")!;
+      track$.classList.add("is-pinned");
+      const dist = () => track$.scrollWidth - window.innerWidth;
+      const reel = gsap.to(track$, {
         x: () => -dist(),
         ease: "none",
-        scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
+        scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist() * 0.85}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
       });
       el.querySelectorAll<HTMLElement>("[data-drift]").forEach((d) => {
-        gsap.fromTo(d, { xPercent: -6 }, { xPercent: 6, ease: "none", scrollTrigger: { trigger: d.parentElement, containerAnimation: reel, start: "left right", end: "right left", scrub: true } });
+        gsap.fromTo(d, { xPercent: -5 }, { xPercent: 5, ease: "none", scrollTrigger: { trigger: d.parentElement, containerAnimation: reel, start: "left right", end: "right left", scrub: true } });
       });
-      gsap.to(el.querySelector("[data-title]"), { xPercent: 14, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist() * 0.4}`, scrub: 0.6 } });
-      gsap.fromTo(el.querySelectorAll("[data-poster-type]"), { xPercent: 10 }, { xPercent: -10, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist()}`, scrub: 0.6 } });
-      gsap.to(el.querySelector("[data-reel-bar]"), { scaleX: 1, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist()}`, scrub: true } });
+      gsap.to(el.querySelector("[data-reel-bar]"), { scaleX: 1, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: () => `+=${dist() * 0.85}`, scrub: true } });
       return () => {
-        track.classList.remove("is-pinned");
-        gsap.set(track, { clearProps: "transform" });
+        track$.classList.remove("is-pinned");
+        gsap.set(track$, { clearProps: "transform" });
       };
     }, el);
     return () => mm.revert();
   }, []);
 
   return (
-    <section id="campaign" ref={root} aria-label="Campaign: not made to stop" className="relative overflow-hidden bg-ivory py-20 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:py-0 lg:pt-[var(--header-h)]">
-      <div data-track className="hscroll items-center gap-4 px-[var(--gutter)] md:gap-6" tabIndex={0} role="group" aria-label="Campaign images. Swipe or scroll sideways.">
-        <div className={`flex ${H} w-[86vw] flex-col justify-between md:w-[50vw]`}>
+    <section ref={root} aria-label="Campaign: not made to stop" className="relative overflow-hidden bg-ivory py-16 md:py-20 lg:flex lg:h-[100svh] lg:flex-col lg:justify-center lg:py-0 lg:pt-[var(--header-h)]">
+      <div data-track className="hscroll scroll-px-[var(--gutter)] items-stretch gap-3 px-[var(--gutter)] md:gap-5" tabIndex={0} role="group" aria-label="Campaign photographs. Swipe or scroll sideways.">
+        <div className={`flex ${H} w-[76vw] flex-col justify-between md:w-[46vw]`}>
           <p className="eyebrow text-grey">Campaign 01</p>
-          <h2 data-title className="display display-italic text-[16.5vw] whitespace-nowrap md:text-[10.5vw]">
+          <h2 className="display display-italic text-[14vw] whitespace-nowrap md:text-[9.4vw]">
             Not made
             <br />
             to stop<span className="text-pink">.</span>
@@ -80,39 +76,43 @@ export function Campaign() {
           </p>
         </div>
 
-        <Photo n="01" label="Cyclist" src={cyclist} alt="Black-and-white, direct flash: a cyclist in a silver helmet and dark wraparound glasses stares into the lens, jersey soaked." />
+        <Photo n="01" label="Early start" src={cyclist} alt="Black-and-white, direct flash: a cyclist in a silver helmet and dark wraparound glasses stares into the lens, jersey soaked." />
 
-        <div className={`flex ${H} aspect-[4/5] flex-col justify-between bg-white p-6 md:p-10`}>
-          <p data-poster-type className="display text-[10.5vw] md:text-[5vw]">
+        <div className={`flex ${H} aspect-[4/5] flex-col justify-between bg-white p-6 md:p-9`}>
+          <p className="display text-[10vw] md:text-[4.4vw]">
             Small strip.
             <br />
             <span className="display-italic">Big attitude</span>
             <span className="text-pink">.</span>
           </p>
-          <Sachet className="w-[36%] rotate-[9deg] self-center drop-shadow-[16px_24px_16px_rgba(0,0,0,0.2)]" />
+          <div className="relative mx-auto aspect-[615/1129] w-[34%] rotate-[8deg]">
+            <Image src={sachet} alt="One Still ON. sachet: peel to open, one strip inside." fill sizes="(max-width: 768px) 30vw, 10vw" className="object-contain drop-shadow-[14px_22px_16px_rgba(0,0,0,0.18)]" />
+          </div>
           <Logo decorative className="h-6 w-auto self-start" />
         </div>
 
-        <Photo n="02" label="Boxer" src={boxer} alt="Black-and-white, direct flash: a boxer sits forward between rounds, hands wrapped, one pink band at the wrist, a white strip held between two fingers." />
+        <Photo n="02" label="One more round" src={boxer} alt="Black-and-white, direct flash: a boxer sits forward between rounds, hands wrapped, one pink band at the wrist, a white strip held between two fingers." />
 
-        <div className={`flex ${H} aspect-[4/5] flex-col justify-end overflow-hidden bg-pink p-6 text-white md:p-10`} data-nav-tone="dark">
-          <p data-poster-type className="display display-italic text-[13.5vw] leading-[0.82] md:text-[6.6vw]">
-            La journée
+        <div className={`flex ${H} aspect-[4/5] flex-col justify-end overflow-hidden bg-pink p-6 text-white md:p-9`}>
+          <p className="display display-italic text-[13vw] leading-[0.82] md:text-[5.6vw]">
+            The day
             <br />
-            n’est pas
+            isn’t
             <br />
-            finie.
+            done.
           </p>
-          <p className="eyebrow mt-5 text-white/80">Printed inside every lid</p>
+          <p className="eyebrow mt-5 text-white/80">Printed inside every drawer</p>
         </div>
 
-        <Photo n="03" label="Runner" src={runner} alt="Black-and-white, direct flash: a sprinter runs straight at the camera, both feet off the ground, a blank pink bib on her top." />
+        <Photo n="03" label="Still going" src={runner} alt="Black-and-white, direct flash: a sprinter runs straight at the camera, both feet off the ground, a blank pink bib on her top." />
 
-        <div className={`flex ${H} w-[80vw] flex-col justify-center gap-8 md:w-[34vw] md:pl-8`}>
+        <Photo n="04" label="On the tongue" src={shades} alt="Black-and-white, direct flash: a woman in sport sunglasses places a strip on her tongue." />
+
+        <div className={`flex ${H} w-[78vw] flex-col justify-center gap-7 md:w-[30vw] md:pl-6`}>
           <p className="max-w-[16ch] text-2xl leading-tight font-black md:text-4xl">Goes where you go. Fits in a pocket.</p>
-          <Link href={EARLY_ACCESS} className="btn btn-ink self-start">
-            <CtaText />
-          </Link>
+          <a href="#buy" className="btn btn-pink self-start" onClick={() => track("hero_cta_click", { cta: "campaign", page: "home" })}>
+            {cta}
+          </a>
         </div>
       </div>
       <div aria-hidden="true" className="wrap mt-8 hidden lg:block">

@@ -192,7 +192,7 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
         className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col bg-ivory text-ink shadow-[-30px_0_80px_-30px_rgba(0,0,0,0.35)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+80px)]"}`}
       >
         <div className="flex items-center justify-between border-b border-ink/12 px-6 pt-[max(20px,env(safe-area-inset-top))] pb-4">
-          <h2 className="text-[26px] leading-none font-black tracking-[-0.04em] uppercase">
+          <h2 className="display display-italic text-[30px] leading-none">
             Your cart<span className="text-pink">.</span>
           </h2>
           <button type="button" data-autofocus onClick={close} className="-mr-2 grid h-11 w-11 place-items-center text-[22px] leading-none" aria-label="Close cart">

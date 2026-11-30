@@ -144,7 +144,7 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
         {/* buying column */}
         <div className="min-w-0 md:pt-4">
           <p className="eyebrow text-grey">Still ON. / {PRODUCT.number}</p>
-          <h1 className="mt-3 text-[13vw] leading-[0.86] font-black tracking-[-0.05em] uppercase md:text-[5vw]">Energy strips.</h1>
+          <h1 className="display display-italic mt-3 text-[15vw] md:text-[5.4vw]">Energy strips<span className="text-pink">.</span></h1>
           <p className="mt-3 text-[18px] font-bold">Caffeine, without the can.</p>
           <p className="mt-1 text-[15px] text-grey">{SPEC_LINE}</p>
 

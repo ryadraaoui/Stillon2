@@ -107,7 +107,7 @@ export function BuyBlock({ source }: { source: string }) {
       </div>
       <div>
         <p className="eyebrow text-grey">Still ON. / {PRODUCT.number}</p>
-        <h2 className="mt-3 text-[13vw] leading-[0.88] font-black tracking-[-0.045em] uppercase md:text-[4.2vw]">
+        <h2 className="display display-italic mt-3 text-[14vw] md:text-[4.6vw]">
           {buyable ? "Shop N°01." : "Be first in line."}
         </h2>
         <p className="mt-3 text-[15px] font-semibold">{SPEC_LINE}</p>
@@ -155,7 +155,7 @@ export function ShortFaq() {
   return (
     <section className="wrap py-16 md:py-24">
       <div className="mx-auto grid max-w-[1180px] gap-10 md:grid-cols-[0.8fr_1.2fr]">
-        <h2 className="text-[11vw] leading-[0.9] font-black tracking-[-0.04em] uppercase md:text-[3.4vw]">Questions.</h2>
+        <h2 className="display display-italic text-[13vw] md:text-[4.6vw]">Questions<span className="text-pink">.</span></h2>
         <div className="border-t border-ink/15">
           {items.map(([q, a]) => (
             <details key={q} className="group border-b border-ink/15">
