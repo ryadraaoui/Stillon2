@@ -2,7 +2,7 @@
 import { useRef } from "react";
 import { Logo, Swipe } from "./Brand";
 
-/** Box N°01 — 80 × 35 × 110 mm, rebuilt live from the V2 French-first box spec (REF-05). Tilts toward the pointer. */
+/** Box N°01 — 64 × 90 × 20.5 mm (Pack 5), drawn live. Tilts toward the pointer. */
 export function Box3D({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const move = (e: React.PointerEvent) => {

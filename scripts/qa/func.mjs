@@ -90,8 +90,8 @@ for (const [vn, vp] of [["desktop", D], ["tablet", { width: 820, height: 1180 }]
   await p.context().close(); }
 // --- PDP gallery
 { const p = await page(D); await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" });
-  await p.click('[role="tab"][aria-label="Torn open"]'); ok("PDP gallery tab selects", await p.locator('[role="tab"][aria-label="Torn open"]').getAttribute("aria-selected") === "true");
-  await p.keyboard.press("ArrowRight"); ok("PDP gallery arrow keys", await p.locator('[role="tab"][aria-label="To scale"]').getAttribute("aria-selected") === "true");
+  await p.click('[role="tab"][aria-label="Photo 3"]'); ok("PDP photo thumbnails switch the main photo", await p.locator('[role="tab"][aria-label="Photo 3"]').getAttribute("aria-selected") === "true");
+  ok("PDP: three fact tiles beside the photo", await p.locator('[aria-label="Key facts"] li').count() === 3);
   await p.context().close(); }
 if (mode === "prelaunch") {
   const p = await page(D); await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" });
@@ -105,13 +105,13 @@ if (mode === "prelaunch") {
     ok("formula: reason to believe is the label itself", /on the label/i.test(await q.locator('[data-testid="rtb"]').innerText()));
     const banned = /no crash|no jitter|jitter-free|zero sugar|sugar[- ]free|instant energy|faster than coffee|clinically|lab[- ]tested|third[- ]party|certified|gmp|doctor|bestseller|most popular|\d[\d,]*\+? (customers|reviews)|★|healthier/i;
     for (const path of ["/", "/products/energy-strips", "/story", "/faq"]) { await q.goto(base + path, { waitUntil: "load" }); await q.waitForTimeout(700); const t = await q.locator("body").innerText(); const hit = t.match(banned); ok(`claims ${path}: no unverified claim or invented proof`, !hit, hit ? hit[0] : ""); }
-    await q.goto(base + "/products/energy-strips", { waitUntil: "load" }); await q.waitForTimeout(700); const use = await q.locator('[data-testid="usage"]').innerText(); ok("product page: usage facts show only supplied facts", /let it dissolve/i.test(use) && /mint/i.test(use) && /sugar[^a-z]*none/i.test(use) && !/time to dissolve|texture|aftertaste|storage|null/i.test(use), use.replace(/\n/g, " | ").slice(0, 200));
-    const cmp = await q.locator('[data-testid="comparison"]').innerText(); ok("product page: fair format comparison, no sugar row", /needs a drink/i.test(cmp) && /coffee/i.test(cmp) && /energy drink/i.test(cmp) && !/sugar/i.test(cmp));
-    ok("product page: benefits present", await q.locator('[data-testid="benefits"] h3').count() === 4);
+    await q.goto(base + "/products/energy-strips", { waitUntil: "load" }); await q.waitForTimeout(700); const use = await q.locator('[data-testid="usage"]').textContent(); ok("product page: formula per final label", /caffeine 40 mg/i.test(use) && /l-theanine 40 mg/i.test(use) && /b12 2\.4 mcg/i.test(use) && /no sugar/i.test(use) && !/b6|50 mg/i.test(use), use);
+    // the product page no longer carries the comparison table or the benefits block (simplified, 2026-11-30)
+
     await q.goto(base + "/story", { waitUntil: "load" }); await q.waitForTimeout(700); ok("story: leads with why it exists", /caffeine,\s+without the can/i.test(await q.locator("h1").innerText()));
     const ev = await q.evaluate(async () => { const got = []; window.addEventListener("stillon:track", e => got.push(e.detail.event + ":" + e.detail.copy_variant)); return got; }); void ev; await q.context().close(); }
-  ok("prelaunch status is shown", (await p.locator('[data-testid="status"]').first().innerText()).toLowerCase().includes("prelaunch"));
-  for (const path of ["/", "/products/energy-strips"]) { await p.goto(base + path, { waitUntil: "networkidle" }); const o = p.locator('[data-testid="offers"]'); await o.scrollIntoViewIfNeeded(); const tag = path === "/" ? "home" : "pdp";
+  await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" }); ok("prelaunch status is shown", /coming soon/i.test(await p.locator("main").innerText()) && await p.locator('[data-testid="waitlist-form"]').count() === 1);
+  for (const path of ["/"]) { await p.goto(base + path, { waitUntil: "networkidle" }); const o = p.locator('[data-testid="offers"]'); await o.scrollIntoViewIfNeeded(); const tag = path === "/" ? "home" : "pdp";
     const prices = await o.evaluate(el => ["intro", "everyday", "stockup"].map(i => el.querySelector(`[data-price="${i}"]`).textContent.trim()).join(",")); ok(`offers ${tag}: Intro $39, Everyday $69, Stockup $89`, prices === "$39,$69,$89", prices);
     const total = () => o.locator('[data-testid="total"]').innerText(); const sum = () => o.locator('[data-testid="summary"]').innerText();
     ok(`offers ${tag}: Everyday preselected at $69, one-time by default`, await total() === "$69" && /one-time/i.test(await sum()));

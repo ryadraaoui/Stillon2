@@ -20,7 +20,7 @@ export const PRODUCT = {
   flavourFr: "Mint",
   flavourEn: "Mint",
   count: 30,
-  box: { w: 80, d: 35, h: 110 }, // mm, supplier dieline
+  box: { w: 64, d: 20.5, h: 90 }, // mm, new Pack 5 (manufacturer, Nov 2026)
   sachet: { w: 50, h: 70 }, // mm
   // Strip dimensions are deliberately not published: the brief (3 × 3.5 cm) and the reference pack (~22 × 32 mm)
   // disagree. Add them here once the manufacturer file confirms one.
@@ -47,7 +47,7 @@ export const FAQ = [
   { q: "What is in one strip?", a: "Caffeine 40 mg, L-theanine 40 mg and vitamin B12 2.4 mcg. No sugar. The amounts are printed on the back of every sachet." },
   { q: "What does it taste like?", a: "Mint. One flavour, N°01." },
   { q: "How big is the sachet?", a: "5 × 7 cm, smaller than a credit card." },
-  { q: "What comes in a box?", a: "30 strips, each sealed in its own sachet, in an 80 × 35 × 110 mm box." },
+  { q: "What comes in a box?", a: "30 strips, each sealed in its own sachet, in a 64 × 90 × 20.5 mm box." },
   { q: "Can I buy it now?", a: "Not yet. Still ON. is in prelaunch. Get early access and we will email you when it is available, with the price." },
   { q: "How much caffeine is that?", a: "40 mg per strip, less than a typical cup of coffee. Do not exceed 2 strips in 24 hours (80 mg). Not recommended for children, people who are pregnant or nursing, or those sensitive to caffeine." },
 ] as const;

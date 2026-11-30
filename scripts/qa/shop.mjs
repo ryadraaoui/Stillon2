@@ -5,7 +5,9 @@ const ok = (n, c, x = "") => res.push(`${c ? "PASS" : "FAIL"}  ${n}${x ? "  — 
 const last = async () => (await fetch(mock + "/__last")).json();
 const mk = async (vp) => { const p = await (await b.newContext({ viewport: vp })).newPage(); p.on("pageerror", e => errs.push(e.message)); return p; };
 const D = { width: 1440, height: 900 }, M = { width: 390, height: 844 };
-for (const [tag, path] of [["home", "/"], ["pdp", "/products/energy-strips"]]) {
+// Runs with the full offer switched on (NEXT_PUBLIC_OFFERS=intro,everyday,stockup NEXT_PUBLIC_ON_TAG=true NEXT_PUBLIC_SUBSCRIPTIONS=true).
+// The product page has its own checks in angles.mjs.
+for (const [tag, path] of [["home", "/"]]) {
   const p = await mk(D); await p.goto(base + path, { waitUntil: "load" }); await p.waitForTimeout(900); const o = p.locator('[data-testid="offers"]'); await o.scrollIntoViewIfNeeded();
   const prices = await o.evaluate(el => ["intro", "everyday", "stockup"].map(i => el.querySelector(`[data-price="${i}"]`).textContent.trim()).join(","));
   ok(`${tag}: prices come from Shopify ($41, $72, $93), not the preview config`, prices === "$41,$72,$93", prices);

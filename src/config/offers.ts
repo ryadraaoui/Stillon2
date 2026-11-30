@@ -22,16 +22,28 @@ export type Offer = {
   label?: "entry" | "recommended" | "value";
 };
 
+/**
+ * Launch offer, kept simple on purpose (website audit, 2026-11-30): one box or two boxes, two pre-selected.
+ * The Stockup, the ON Tag and ON Repeat. stay defined below but are switched off until the founder turns them on:
+ * add "stockup" to ON_SALE, set ON_TAG / SUBSCRIPTIONS to true.
+ */
+const ON_SALE: string[] = (process.env.NEXT_PUBLIC_OFFERS ?? "intro,everyday").split(",").map((s) => s.trim());
+const ON_TAG = process.env.NEXT_PUBLIC_ON_TAG === "true";
+const SUBSCRIPTIONS = process.env.NEXT_PUBLIC_SUBSCRIPTIONS === "true";
+
+const ALL_OFFERS: Offer[] = [
+  { id: "intro", name: "The Intro.", line: "One box to try the format.", boxes: 1, strips: 30, oneTimePrice: 39, subscriptionPrice: null, includesOnTag: false, subscriptionEligible: false, label: "entry" },
+  { id: "everyday", name: "The Everyday.", line: ON_TAG ? "Two boxes and the ON Tag to carry them in." : "Two boxes. A month of afternoons, twice.", boxes: 2, strips: 60, oneTimePrice: 69, subscriptionPrice: 62, includesOnTag: ON_TAG, subscriptionEligible: SUBSCRIPTIONS, label: "recommended" },
+  { id: "stockup", name: "The Stockup.", line: "Three boxes. More on hand, less per strip.", boxes: 3, strips: 90, oneTimePrice: 89, subscriptionPrice: 80, includesOnTag: ON_TAG, subscriptionEligible: SUBSCRIPTIONS, label: "value" },
+];
+
 export const offerConfig = {
   currency: "USD",
   pricingStatus: "preview" as "preview" | "live",
   defaultOffer: "everyday" as OfferId,
   intervals: [30, 60, 90] as const, // days between deliveries
-  offers: [
-    { id: "intro", name: "The Intro.", line: "One box to try the format. No commitment.", boxes: 1, strips: 30, oneTimePrice: 39, subscriptionPrice: null, includesOnTag: false, subscriptionEligible: false, label: "entry" },
-    { id: "everyday", name: "The Everyday.", line: "Two boxes and the ON Tag to carry them in.", boxes: 2, strips: 60, oneTimePrice: 69, subscriptionPrice: 62, includesOnTag: true, subscriptionEligible: true, label: "recommended" },
-    { id: "stockup", name: "The Stockup.", line: "Three boxes. More on hand, less per strip.", boxes: 3, strips: 90, oneTimePrice: 89, subscriptionPrice: 80, includesOnTag: true, subscriptionEligible: true, label: "value" },
-  ] satisfies Offer[] as Offer[],
+  offers: ALL_OFFERS.filter((o) => ON_SALE.includes(o.id)),
+  subscriptions: SUBSCRIPTIONS,
 };
 export type Interval = (typeof offerConfig.intervals)[number];
 
