@@ -59,14 +59,14 @@ for (const [vn, vp] of [["desktop", D], ["tablet", { width: 820, height: 1180 }]
   await p.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, 0); }); await p.waitForTimeout(900); const tp = await m(); ok(`nav ${vn}: always visible back at the top`, tp.hidden === "false" && tp.sy === 0);
   if (vn === "desktop") { const order = await p.evaluate(() => [...document.querySelectorAll('[data-testid="nav-capsule"] a')].map(e => e.getAttribute("aria-label") || e.textContent.trim())); ok("nav desktop: Shop, Our story | logo | FAQ, Get early access", order.join("|").startsWith("Shop|Our story|Still ON. — home|FAQ|Get early access"), order.join("|"));
     ok("nav desktop: the pink closer is marked dark for the nav", await p.evaluate(() => !!document.querySelector('main section.bg-pink[data-nav-tone="dark"]')));
-    const f0 = await p.evaluate(() => Math.round(document.querySelectorAll("main section")[2].getBoundingClientRect().top + scrollY)); await p.evaluate(y => window.scrollTo(0, y + 100), f0); await p.waitForTimeout(900); await wheel(-60); const iv = await m(); ok("nav desktop: ink type over ivory", iv.tone === "light", iv.zones); }
+    const f0 = await p.evaluate(() => Math.round(document.querySelectorAll("main section")[1].getBoundingClientRect().top + scrollY)); await p.evaluate(y => window.scrollTo(0, y + 100), f0); await p.waitForTimeout(900); await wheel(-60); const iv = await m(); ok("nav desktop: ink type over ivory", iv.tone === "light", iv.zones); }
   if (vp.width < 1024) { await p.evaluate(() => window.scrollTo(0, 500)); await p.waitForTimeout(500); await wheel(-80); const t = p.locator('button[aria-controls="mobile-menu"]'); await t.click(); await p.waitForTimeout(500); const lock = await p.evaluate(() => ({ o: document.documentElement.style.overflow, f: document.activeElement.textContent.trim(), n: document.querySelectorAll("#mobile-menu a").length, hid: document.querySelector('[data-testid="nav-shell"]').dataset.hidden })); ok(`nav ${vn}: menu locks scroll, moves focus, has 4 links, nav stays visible`, lock.o === "hidden" && lock.f.startsWith("Shop") && lock.n === 4 && lock.hid === "false", JSON.stringify(lock)); await p.keyboard.press("Escape"); await p.waitForTimeout(300); const back = await p.evaluate(() => ({ o: document.documentElement.style.overflow, f: document.activeElement.getAttribute("aria-controls") })); ok(`nav ${vn}: Escape closes, unlocks, returns focus`, back.o === "" && back.f === "mobile-menu", JSON.stringify(back)); }
   await p.context().close(); }
 { const c = await b.newContext({ viewport: D, reducedMotion: "reduce" }); const p = await c.newPage(); await p.goto(base + "/", { waitUntil: "networkidle" }); const d = await p.evaluate(() => getComputedStyle(document.querySelector('[data-testid="nav-shell"]')).transitionDuration); ok("nav: reduced motion makes hide/show immediate", d === "0s", d); await c.close(); }
-// --- touch: the photo row is a native swipe row
-{ const p = await page(M); await p.goto(base + "/", { waitUntil: "networkidle" }); await p.waitForTimeout(800);
-  const r = await p.evaluate(async () => { const t = document.querySelector("main [data-row]"); t.scrollIntoView(); t.scrollLeft = 200; await new Promise(x => setTimeout(x, 400)); return { ox: getComputedStyle(t).overflowX, snap: getComputedStyle(t).scrollSnapType, left: t.scrollLeft }; });
-  ok("mobile: photo row swipes natively with snap", r.ox === "auto" && r.snap.includes("x") && r.left > 100, JSON.stringify(r));
+// --- touch: the product gallery is a native swipe row
+{ const p = await page(M); await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" }); await p.waitForTimeout(800);
+  const r = await p.evaluate(async () => { const t = document.querySelector("main [data-row]"); t.scrollIntoView(); t.scrollLeft = t.clientWidth * 2; await new Promise(x => setTimeout(x, 500)); return { ox: getComputedStyle(t).overflowX, snap: getComputedStyle(t).scrollSnapType, left: t.scrollLeft }; });
+  ok("mobile: product gallery swipes natively with snap", r.ox === "auto" && r.snap.includes("x") && r.left > 100, JSON.stringify(r));
   await p.context().close(); }
 // --- mobile menu
 { const p = await page(M); await p.goto(base + "/", { waitUntil: "networkidle" });
@@ -78,7 +78,7 @@ for (const [vn, vp] of [["desktop", D], ["tablet", { width: 820, height: 1180 }]
 // --- PDP gallery
 { const p = await page(D); await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" });
   await p.click('[role="tab"][aria-label="Photo 3"]'); ok("PDP photo thumbnails switch the main photo", await p.locator('[role="tab"][aria-label="Photo 3"]').getAttribute("aria-selected") === "true");
-  ok("PDP: three fact tiles beside the photo", await p.locator('[aria-label="Key facts"] li').count() === 3);
+  ok("PDP: five product photos, product first", await p.locator('[aria-label="Product photos"] img').count() === 5 && /box/i.test(await p.locator('[aria-label="Product photos"] img').first().getAttribute("alt")));
   await p.context().close(); }
 if (mode === "prelaunch") {
   const p = await page(D); await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" });

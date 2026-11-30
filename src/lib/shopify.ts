@@ -64,7 +64,7 @@ type VariantNode = {
 const FIELDS = `id availableForSale price { amount currencyCode } sellingPlanAllocations(first: 10) { nodes { sellingPlan { id } priceAdjustments { price { amount } perDeliveryPrice { amount } } } }`;
 const VARIANTS = `query Variants($ids: [ID!]!, $country: CountryCode) @inContext(country: $country) { nodes(ids: $ids) { ... on ProductVariant { ${FIELDS} } ... on Product { variants(first: 1) { nodes { ${FIELDS} } } } } }`;
 
-export type ShopifyCommerce = { mode: "shopify"; currency: string; offers: Offer[] };
+export type ShopifyCommerce = { mode: "shopify"; currency: string; offers: Offer[]; soldOut: boolean };
 
 /** Why the last load fell back to prelaunch (message only; never a token or value). */
 let lastProblem: string | null = null;
@@ -86,7 +86,6 @@ export async function loadShopifyOffers(): Promise<ShopifyCommerce | null> {
       const node = data.nodes[i];
       const v = node?.variants ? node.variants.nodes[0] : node;
       if (!v || (!node?.variants && v.id !== ids[i])) throw new Error(`${base.id} was not found in Shopify (is it published to the storefront channel?)`);
-      if (!v.availableForSale) throw new Error(`variant for ${base.id} is not available for sale`);
       if (!(Number(v.price.amount) > 0)) throw new Error(`${base.id} has a price of ${v.price.amount}: set a real price in Shopify`);
       currencies.add(v.price.currencyCode);
       let subscriptionPrice: number | null = null;
@@ -96,14 +95,16 @@ export async function loadShopifyOffers(): Promise<ShopifyCommerce | null> {
         const amount = adj?.perDeliveryPrice?.amount ?? adj?.price?.amount;
         if (amount !== undefined) subscriptionPrice = Number(amount);
       }
-      return { ...base, oneTimePrice: Number(v.price.amount), subscriptionPrice, subscriptionEligible: base.subscriptionEligible && subscriptionPrice !== null };
+      return { ...base, variantId: v.id, available: v.availableForSale, oneTimePrice: Number(v.price.amount), subscriptionPrice, subscriptionEligible: base.subscriptionEligible && subscriptionPrice !== null };
     });
     if (currencies.size !== 1) throw new Error("bundles are priced in different currencies");
     const currency = [...currencies][0];
     if (SHOPIFY_CURRENCY !== "ANY" && currency !== SHOPIFY_CURRENCY)
       throw new Error(`Shopify returned prices in ${currency}, not ${SHOPIFY_CURRENCY}: add a ${SHOPIFY_COUNTRY} market priced in ${SHOPIFY_CURRENCY} in Shopify (Settings → Markets)`);
     lastProblem = null;
-    return { mode: "shopify", currency, offers };
+    // a bundle that Shopify won't sell is hidden; when none can be sold the site shows "sold out" (with a notify form)
+    const onSale = offers.filter((o) => o.available);
+    return { mode: "shopify", currency, offers: onSale.length ? onSale : offers, soldOut: onSale.length === 0 };
   } catch (e) {
     lastProblem = e instanceof Error ? e.message : String(e);
     console.error("[shopify] falling back to prelaunch:", e);
@@ -129,3 +130,48 @@ export async function createCheckout(lines: { merchandiseId: string; quantity: n
   if (!cart?.checkoutUrl || userErrors?.length) throw new Error(userErrors?.[0]?.message ?? "Shopify returned no checkout URL");
   return cart.checkoutUrl;
 }
+
+/* ---------- Cart (the one cart: it lives in Shopify, the browser only keeps its id) ---------- */
+export type CartLine = { id: string; offer: OfferId | null; merchandiseId: string; quantity: number; unit: number; total: number };
+export type Cart = { id: string; checkoutUrl: string; totalQuantity: number; subtotal: number; currency: string; lines: CartLine[] };
+const CART_FIELDS = `id checkoutUrl totalQuantity cost { subtotalAmount { amount currencyCode } } lines(first: 20) { nodes { id quantity merchandise { ... on ProductVariant { id } } cost { amountPerQuantity { amount } totalAmount { amount } } } }`;
+type RawCart = { id: string; checkoutUrl: string; totalQuantity: number; cost: { subtotalAmount: { amount: string; currencyCode: string } }; lines: { nodes: { id: string; quantity: number; merchandise: { id: string }; cost: { amountPerQuantity: { amount: string }; totalAmount: { amount: string } } }[] } };
+type Mut = { cart: RawCart | null; userErrors: { message: string }[] };
+
+/** Maps Shopify variant ids back to our bundles. */
+async function variantMap() {
+  const out = new Map<string, OfferId>();
+  for (const o of offerConfig.offers) {
+    const v = await resolveVariantId(o.id).catch(() => null);
+    if (v) out.set(v, o.id);
+  }
+  return out;
+}
+async function normalize(c: RawCart | null): Promise<Cart | null> {
+  if (!c) return null;
+  const map = await variantMap();
+  return {
+    id: c.id,
+    checkoutUrl: c.checkoutUrl,
+    totalQuantity: c.totalQuantity,
+    subtotal: Number(c.cost.subtotalAmount.amount),
+    currency: c.cost.subtotalAmount.currencyCode,
+    lines: c.lines.nodes.map((l) => ({ id: l.id, offer: map.get(l.merchandise.id) ?? null, merchandiseId: l.merchandise.id, quantity: l.quantity, unit: Number(l.cost.amountPerQuantity.amount), total: Number(l.cost.totalAmount.amount) })),
+  };
+}
+async function mutate(name: string, sig: string, args: string, vars: Record<string, unknown>) {
+  const data = await storefront<Record<string, Mut>>(`mutation M(${sig}, $country: CountryCode) @inContext(country: $country) { ${name}(${args}) { cart { ${CART_FIELDS} } userErrors { message } } }`, { ...vars, country: SHOPIFY_COUNTRY });
+  const r = data[name];
+  if (r.userErrors?.length) throw new Error(r.userErrors[0].message);
+  return normalize(r.cart);
+}
+export async function getCart(id: string) {
+  const data = await storefront<{ cart: RawCart | null }>(`query C($id: ID!, $country: CountryCode) @inContext(country: $country) { cart(id: $id) { ${CART_FIELDS} } }`, { id, country: SHOPIFY_COUNTRY });
+  return normalize(data.cart);
+}
+export const cartCreate = (lines: { merchandiseId: string; quantity: number }[], attributes: { key: string; value: string }[]) =>
+  mutate("cartCreate", "$input: CartInput!", "input: $input", { input: { lines, buyerIdentity: { countryCode: SHOPIFY_COUNTRY }, ...(attributes.length ? { attributes } : {}) } });
+export const cartLinesAdd = (cartId: string, lines: { merchandiseId: string; quantity: number }[]) => mutate("cartLinesAdd", "$cartId: ID!, $lines: [CartLineInput!]!", "cartId: $cartId, lines: $lines", { cartId, lines });
+export const cartLinesUpdate = (cartId: string, lines: { id: string; quantity: number; merchandiseId?: string }[]) => mutate("cartLinesUpdate", "$cartId: ID!, $lines: [CartLineUpdateInput!]!", "cartId: $cartId, lines: $lines", { cartId, lines });
+export const cartLinesRemove = (cartId: string, lineIds: string[]) => mutate("cartLinesRemove", "$cartId: ID!, $lineIds: [ID!]!", "cartId: $cartId, lineIds: $lineIds", { cartId, lineIds });
+export const cartAttributesUpdate = (cartId: string, attributes: { key: string; value: string }[]) => mutate("cartAttributesUpdate", "$cartId: ID!, $attributes: [AttributeInput!]!", "cartId: $cartId, attributes: $attributes", { cartId, attributes });

@@ -33,6 +33,13 @@ export const FORMULA = [
   { amount: "2.4", unit: "mcg", fr: "Vitamin B12", en: "Vitamin B12", note: "100% of the daily value, as methylcobalamin." },
 ] as const;
 
+/** Label text, word for word (box back, confirmed). Shown wherever safety is mentioned. */
+export const WARNING = "Contains caffeine. Not recommended for children, pregnant or nursing women, or individuals sensitive to caffeine. Do not exceed 2 strips in 24 hours (80 mg caffeine). Keep out of reach of children. If you are taking medication, consult a healthcare professional.";
+export const DIRECTIONS = ["Peel the sachet open.", "Place one strip on your tongue.", "Let it dissolve. No water needed."] as const;
+export const INGREDIENTS_OTHER = "Pullulan, mint flavor, sucralose.";
+/** One line used by the shop blocks, built from the facts above. */
+export const SPEC_LINE = `${FORMULA[0].amount} ${FORMULA[0].unit} caffeine + ${FORMULA[1].amount} ${FORMULA[1].unit} L-theanine · ${PRODUCT.flavourEn} · ${PRODUCT.count} strips`;
+
 export const NAV = [
   { href: "/products/energy-strips", label: "Shop" },
   { href: "/story", label: "Our story" },

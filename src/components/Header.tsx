@@ -6,6 +6,8 @@ import { EARLY_ACCESS, NAV } from "@/lib/site";
 import { Logo } from "./Brand";
 import { useCart } from "./Cart";
 import { useBag } from "./Bag";
+import { launchState } from "@/config/launch";
+import { BUY_LABEL } from "./Preorder";
 import { getLenis } from "./SmoothScroll";
 
 type Tone = "light" | "dark";
@@ -35,8 +37,11 @@ export function Header() {
   const menuOpen = useRef(false);
   const live = commerce.mode === "live";
   const bag = useBag();
-  const bagOn = commerce.mode === "shopify" && bag.count > 0;
-  const CTA = commerce.mode === "shopify" ? "Get yours" : "Get early access";
+  const state = launchState(commerce);
+  const buyable = state === "preorder" || state === "available";
+  // the cart is always one tap away once the shop is open (on ad pages, once it has something in it)
+  const bagOn = buyable && (bag.count > 0 || !(pathname?.startsWith("/go/") || pathname === "/waitlist"));
+  const CTA = buyable ? "Get yours" : "Get early access";
 
   useEffect(() => {
     const el = shell.current!;
@@ -219,9 +224,9 @@ export function Header() {
                 </span>
               </button>
             ) : bagOn ? (
-              <button type="button" onClick={bag.open} className="nav-cta gap-2" aria-label={`Open bag, ${bag.count} item${bag.count === 1 ? "" : "s"}`} data-testid="bag-button">
-                Bag
-                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1 text-[10px] tracking-normal text-white tabular-nums">{bag.count}</span>
+              <button type="button" onClick={bag.open} className="nav-cta gap-2" aria-label={`Open cart, ${bag.count} item${bag.count === 1 ? "" : "s"}`} data-testid="bag-button">
+                Cart
+                <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[10px] tracking-normal tabular-nums ${bag.count ? "bg-pink text-white" : "bg-current/15"}`}>{bag.count}</span>
               </button>
             ) : pathname === "/waitlist" ? (
               <a href="#join" className="nav-cta">
@@ -229,16 +234,16 @@ export function Header() {
               </a>
             ) : pathname?.startsWith("/go/") ? (
               <a href="#buy" className="nav-cta">
-                {commerce.mode === "shopify" ? "Pre-order" : "Get it first"}
+                {buyable ? BUY_LABEL[state] : "Get it first"}
               </a>
             ) : (
               <Link href={EARLY_ACCESS} className="nav-cta">
                 <span className="max-lg:hidden">{CTA}</span>
                 <span className="max-[379px]:hidden lg:hidden" aria-hidden="true">
-                  {commerce.mode === "shopify" ? "Get yours" : "Early access"}
+                  {buyable ? "Get yours" : "Early access"}
                 </span>
                 <span className="hidden max-[379px]:inline" aria-hidden="true">
-                  {commerce.mode === "shopify" ? "Shop" : "Access"}
+                  {buyable ? "Shop" : "Access"}
                 </span>
                 <span className="sr-only lg:hidden">{CTA}</span>
               </Link>

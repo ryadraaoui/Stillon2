@@ -20,6 +20,9 @@ export type Offer = {
   subscriptionEligible: boolean;
   /** small typographic label; "value" is only shown if the maths below agrees */
   label?: "entry" | "recommended" | "value";
+  /** set from Shopify: whether the store will sell it, and the variant behind it */
+  available?: boolean;
+  variantId?: string;
 };
 
 /**

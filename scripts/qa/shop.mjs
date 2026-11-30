@@ -1,46 +1,77 @@
-// Shopify-mode tests against the mock Storefront API. node shop.mjs <base> <mockBase>
+// Shopify-mode tests against the mock Storefront API (scripts/qa/mock-shopify.mjs). node shop.mjs <base> <mockBase>
+// Runs with the full offer switched on (NEXT_PUBLIC_OFFERS=intro,everyday,stockup) or the default (intro,everyday).
 import { chromium } from "playwright";
 const base = process.argv[2], mock = process.argv[3]; const b = await chromium.launch(); const res = []; const errs = [];
 const ok = (n, c, x = "") => res.push(`${c ? "PASS" : "FAIL"}  ${n}${x ? "  — " + x : ""}`);
-const last = async () => (await fetch(mock + "/__last")).json();
+const lastCart = async () => (await fetch(mock + "/__cart")).json();
 const mk = async (vp) => { const p = await (await b.newContext({ viewport: vp })).newPage(); p.on("pageerror", e => errs.push(e.message)); return p; };
 const D = { width: 1440, height: 900 }, M = { width: 390, height: 844 };
-// Runs with the full offer switched on (NEXT_PUBLIC_OFFERS=intro,everyday,stockup NEXT_PUBLIC_ON_TAG=true NEXT_PUBLIC_SUBSCRIPTIONS=true).
-// The product page has its own checks in angles.mjs.
-for (const [tag, path] of [["home", "/"]]) {
-  const p = await mk(D); await p.goto(base + path, { waitUntil: "load" }); await p.waitForTimeout(900); const o = p.locator('[data-testid="buy-offers"]'); await o.scrollIntoViewIfNeeded();
-  const prices = await o.evaluate(el => ["intro", "everyday", "stockup"].map(i => el.querySelector(`[data-price="${i}"]`).textContent.trim()).join(","));
-  ok(`${tag}: prices come from Shopify ($41, $72, $93), not the preview config`, prices === "$41,$72,$93", prices);
+const settle = (p) => p.waitForFunction(() => document.querySelector('[data-testid="bag"]')?.getAttribute("aria-busy") === "false", null, { timeout: 8000 }).catch(() => null);
+
+// --- homepage shop block → cart → quantity → persistence → checkout
+{ const p = await mk(D); await p.goto(base + "/?utm_source=qa", { waitUntil: "load" }); await p.waitForTimeout(900);
+  const o = p.locator('[data-testid="buy-offers"]'); await o.scrollIntoViewIfNeeded();
+  const prices = await o.locator("[data-price]").allInnerTexts();
+  ok("home: prices come from Shopify ($41, $72…), not the preview config", prices[0] === "$41" && prices[1] === "$72", prices.join(","));
   const total = () => p.locator('[data-testid="buy-total"]').innerText();
-  ok(`${tag}: 2 boxes preselected at $72`, await total() === "$72", await total());
-  await o.locator('[role="radio"]:has-text("3 boxes")').click(); ok(`${tag}: picking 3 boxes shows $93`, await total() === "$93", await total());
-  ok(`${tag}: unit prices derived from Shopify prices`, /\$1\.37 per strip/.test(await o.innerText()) && /\$1\.20 per strip/.test(await o.innerText()) && /\$1\.03 per strip/.test(await o.innerText()), "");
-  ok(`${tag}: pre-order terms next to the button`, /cancel for a full refund/i.test(await p.locator("#buy").innerText()));
-  if (tag === "home") {
-    ok("header: CTA reads Get yours, no cart button", (await p.locator("header").innerText()).toLowerCase().includes("get yours") && await p.locator('[data-testid="cart-count"]').count() === 0);
-    ok("hero CTA shows the Shopify from-price", /pre-order · from \$41/i.test(await p.locator("main section").first().innerText()) && !/get early access/i.test(await p.locator("main").innerText()));
-    ok("homepage has no signup form in shop mode", await p.locator("main form").count() === 0);
-    // bag: 2 boxes, quantity 2, then 3 boxes, check out
-    await o.locator('[role="radio"]:has-text("2 boxes")').click(); await p.locator('[data-testid="buy-preorder"]').click(); await p.waitForTimeout(900); await p.screenshot({ path: process.env.SHOT_DIR + "/d-bag.png" });
-    const bag = p.locator('[data-testid="bag"]'); ok("bag: opens on the site after Pre-order, no redirect", await bag.isVisible() && p.url().startsWith(base) && await bag.locator('[data-testid="bag-line"]').count() === 1);
-    ok("bag: line shows the bundle and Shopify price", /the everyday/i.test(await bag.innerText()) && await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$72", await bag.locator('[data-testid="bag-subtotal"]').innerText());
-    await bag.locator('button[aria-label="Increase quantity"]').click(); ok("bag: quantity 2 doubles the subtotal", await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$144");
-    await p.keyboard.press("Escape"); await p.waitForTimeout(600); ok("bag: Escape closes; header pill becomes Bag 2", !(await bag.isVisible().catch(() => false)) || await p.locator('[data-testid="bag-button"]').count() === 1, await p.locator('[data-testid="bag-button"]').innerText().catch(() => "none"));
-    await o.locator('[role="radio"]:has-text("3 boxes")').click(); await p.locator('[data-testid="buy-preorder"]').click(); await p.waitForTimeout(700);
-    ok("bag: second line added, subtotal $144 + $93", await bag.locator('[data-testid="bag-line"]').count() === 2 && await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$237", await bag.locator('[data-testid="bag-subtotal"]').innerText());
-    await p.reload({ waitUntil: "load" }); await p.waitForTimeout(900); ok("bag: survives a reload", (await p.locator('[data-testid="bag-button"]').innerText()).includes("3"));
-    await p.locator('[data-testid="bag-button"]').click(); await p.waitForTimeout(600);
-    const [r1] = await Promise.all([p.waitForRequest(r => r.url().includes("/checkout-mock/")), p.locator('[data-testid="bag-checkout"]').click()]); const c1 = await last(); await p.waitForTimeout(900);
-    ok("checkout: both lines sent to Shopify with quantity, one-time", r1.url().includes("/checkout-mock/cart1") && c1.lines?.length === 2 && c1.lines[0].merchandiseId.endsWith("/102") && c1.lines[0].quantity === 2 && !("sellingPlanId" in c1.lines[0]) && c1.lines[1].merchandiseId.endsWith("/103") && !("sellingPlanId" in c1.lines[1]), JSON.stringify(c1));
-    await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(800); await p.locator('[data-testid="bag-button"]').click(); await p.waitForTimeout(500); const b2 = p.locator('[data-testid="bag"]'); await b2.locator('button:has-text("Remove")').first().click(); await b2.locator('button:has-text("Remove")').first().click(); await p.waitForTimeout(300);
-    ok("bag: removing every line shows the empty state", /nothing yet/i.test(await b2.innerText()) && await b2.locator('[data-testid="bag-checkout"]').count() === 0);
-    await p.keyboard.press("Escape");
-    const api = async (data) => (await p.request.post(base + "/api/shopify/checkout", { data })).status();
-    ok("checkout API: unknown bundle → 400", await api({ offer: "mega" }) === 400); ok("checkout API: ON Repeat. on The Intro → 400", await api({ offer: "intro", purchaseType: "repeat", interval: 30 }) === 400); ok("checkout API: repeat without a valid interval → 400", await api({ offer: "everyday", purchaseType: "repeat", interval: 45 }) === 400); ok("checkout API: quantity above 5 → 400", await api({ lines: [{ offer: "intro", quantity: 9 }] }) === 400); ok("checkout API: empty bag → 400", await api({ lines: [] }) === 400);
-    const sh = await p.goto(base + "/shipping", { waitUntil: "load" }); ok("shipping page: calculated at checkout, not 'not shipping yet'", /calculated at checkout/i.test(await p.locator("article").innerText()) && !/not shipping yet/i.test(await p.locator("article").innerText()), String(sh.status()));
-    await p.goto(base + "/faq", { waitUntil: "load" }); await p.waitForTimeout(500); await p.locator("#faq-b-7, button:has-text('Can I buy it now?')").first().click(); await p.waitForTimeout(500); ok("FAQ: 'Can I buy it now?' says yes in shop mode", /yes\. choose a bundle/i.test(await p.locator("#faq").innerText()));
-  }
+  ok("home: 2 boxes preselected at $72", await total() === "$72", await total());
+  ok("home: saving shown is real arithmetic (2 × $41 − $72)", /save \$10/i.test(await o.innerText()));
+  ok("home: no 'most picked' or invented popularity", !/most picked|best ?seller|popular/i.test(await p.locator("main").innerText()));
+  ok("home: pre-order terms next to the button", /cancel for a full refund/i.test(await p.locator("#buy").innerText()));
+  ok("header: Cart with a count of 0", /cart\s*0/i.test(await p.locator('[data-testid="bag-button"]').innerText()));
+  ok("hero CTA reads Get yours", /get yours/i.test(await p.locator("main section").first().innerText()) && !/get early access/i.test(await p.locator("main").innerText()));
+  ok("homepage has no signup form in shop mode", await p.locator("main form").count() === 0);
+
+  await p.locator('[data-testid="buy-preorder"]').click(); await p.waitForSelector('[data-testid="bag-line"]', { timeout: 8000 }).catch(() => null); await settle(p);
+  const bag = p.locator('[data-testid="bag"]');
+  ok("cart: opens on the site after Pre-order, no redirect", await bag.isVisible() && p.url().startsWith(base) && await bag.locator('[data-testid="bag-line"]').count() === 1);
+  ok("cart: line and subtotal are Shopify's ($72 for 2 boxes)", /2 boxes/i.test(await bag.innerText()) && await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$72", await bag.locator('[data-testid="bag-subtotal"]').innerText());
+  ok("cart: pre-order terms before checkout", /pre-order\./i.test(await bag.innerText()));
+  ok("cart: checkout link is the cart's own Shopify checkoutUrl", /\/checkout-mock\/c\d+/.test(await bag.locator('[data-testid="bag-checkout"]').getAttribute("href")));
+  const sent = await lastCart(); ok("cart: created in Shopify for a US buyer with the utm tag", sent.buyerIdentity?.countryCode === "US" && sent.attributes?.some((a) => a.key === "utm_source" && a.value === "qa"), JSON.stringify(sent.attributes));
+  await bag.locator('button[aria-label="Increase quantity"]').click(); await settle(p);
+  ok("cart: quantity 2 → Shopify subtotal $144", await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$144" && (await lastCart()).lines[0].quantity === 2);
+  // double tap: two quick + presses must not race (queue + disabled while busy)
+  await bag.locator('button[aria-label="Increase quantity"]').click(); await bag.locator('button[aria-label="Increase quantity"]').click({ timeout: 1500 }).catch(() => {}); await settle(p);
+  const q3 = (await lastCart()).lines[0].quantity; ok("cart: fast taps stay consistent with Shopify", ["$216", "$288"].includes(await bag.locator('[data-testid="bag-subtotal"]').innerText()) && (await bag.locator("output").first().innerText()) === String(q3), `${q3}`);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(500);
+  ok("cart: Escape closes; header shows the count", !(await bag.isVisible().catch(() => false)) || (await p.locator('[data-testid="bag-button"]').innerText()).includes(String(q3)));
+  await p.reload({ waitUntil: "load" }); await p.waitForTimeout(1200);
+  ok("cart: survives a reload (read back from Shopify)", (await p.locator('[data-testid="bag-button"]').innerText()).includes(String(q3)));
+  await p.goto(base + "/products/energy-strips", { waitUntil: "load" }); await p.waitForTimeout(1000);
+  ok("cart: same cart on another page", (await p.locator('[data-testid="bag-button"]').innerText()).includes(String(q3)));
+  await p.locator('[data-testid="bag-button"]').click(); await p.waitForTimeout(500);
+  const [r1] = await Promise.all([p.waitForRequest(r => r.url().includes("/checkout-mock/"), { timeout: 8000 }).catch(() => null), p.locator('[data-testid="bag-checkout"]').click()]);
+  ok("checkout: goes to Shopify's hosted checkout", !!r1, r1?.url());
+  await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(1000); await p.locator('[data-testid="bag-button"]').click(); await p.waitForTimeout(400);
+  await p.locator('[data-testid="bag"] button:has-text("Remove")').first().click(); await settle(p);
+  ok("cart: removing the last line shows the empty state", /nothing in here/i.test(await p.locator('[data-testid="bag"]').innerText()) && await p.locator('[data-testid="bag-checkout"]').count() === 0);
+  ok("cart: empty state links to N°01", await p.locator('[data-testid="bag"] a:has-text("Explore N°01")').count() === 1);
+  await p.keyboard.press("Escape");
+
+  const api = async (data) => (await p.request.post(base + "/api/shopify/cart", { data })).status();
+  ok("cart API: unknown bundle → 400", await api({ action: "add", offer: "mega" }) === 400);
+  ok("cart API: quantity above 5 → 400", await api({ action: "add", offer: "intro", quantity: 9 }) === 400);
+  ok("cart API: forged cart id → 400", await api({ action: "add", offer: "intro", cartId: "https://evil" }) === 400);
+  ok("cart API: unknown action → 400", await api({ action: "pay" }) === 400);
+  const legacy = async (data) => (await p.request.post(base + "/api/shopify/checkout", { data })).status();
+  ok("legacy checkout API still validates (unknown bundle → 400)", await legacy({ offer: "mega" }) === 400);
+  const sh = await p.goto(base + "/shipping", { waitUntil: "load" }); ok("shipping page: calculated at checkout", /calculated at checkout/i.test(await p.locator("article").innerText()), String(sh.status()));
   await p.context().close(); }
-{ const p = await mk(M); await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(900); const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok("mobile: no horizontal overflow in shop mode", w[0] <= w[1], w.join(">")); await p.locator('[data-testid="buy-preorder"]').scrollIntoViewIfNeeded(); await p.locator('[data-testid="buy-preorder"]').click(); await p.waitForTimeout(800); const bw = await p.locator('[data-testid="bag"]').boundingBox(); ok("mobile: bag fits the screen with Secure checkout visible", bw.x >= 0 && bw.x + bw.width <= 390 && await p.locator('[data-testid="bag-checkout"]').isVisible(), JSON.stringify(bw)); await p.screenshot({ path: process.env.SHOT_DIR + "/m-bag.png" }); await p.context().close(); }
-{ const p = await mk(D); await p.goto(base + "/", { waitUntil: "load" }); await p.mouse.move(700, 500); for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, 150); await p.waitForTimeout(80); } await p.waitForTimeout(600); ok("navbar still runs in shop mode", await p.evaluate(() => document.querySelector('[data-testid="nav-shell"]').dataset.hidden !== undefined)); await p.context().close(); }
+
+// --- Make it two: 1 box → upgrade to the 2-box bundle at Shopify's price
+{ const p = await mk(D); await p.goto(base + "/products/energy-strips", { waitUntil: "load" }); await p.waitForTimeout(800);
+  await p.locator('[data-testid="pdp-offers"] button').first().click(); await p.locator('[data-testid="pdp-add"]').click(); await p.waitForSelector('[data-testid="bag-line"]', { timeout: 8000 }).catch(() => null); await settle(p);
+  const up = p.locator('[data-testid="upsell"]');
+  ok("upsell: offered for a single 1-box line, with the real difference and saving", await up.count() === 1 && /\$31 more/.test(await up.innerText()) && /save \$10/i.test(await up.innerText()), await up.innerText().catch(() => "none"));
+  await up.locator("button").click(); await settle(p);
+  ok("upsell: line becomes 2 boxes, subtotal $72 from Shopify", /2 boxes/i.test(await p.locator('[data-testid="bag"]').innerText()) && await p.locator('[data-testid="bag-subtotal"]').innerText() === "$72" && await p.locator('[data-testid="upsell"]').count() === 0);
+  await p.context().close(); }
+
+// --- phone
+{ const p = await mk(M); await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(900); const w = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok("mobile: no horizontal overflow in shop mode", w[0] <= w[1], w.join(">"));
+  await p.locator('[data-testid="buy-preorder"]').scrollIntoViewIfNeeded(); await p.locator('[data-testid="buy-preorder"]').click(); await p.waitForSelector('[data-testid="bag-line"]', { timeout: 8000 }).catch(() => null); await settle(p); await p.waitForTimeout(500);
+  const bw = await p.locator('[data-testid="bag"]').boundingBox(); ok("mobile: cart fills the screen with Checkout visible", bw.x >= 0 && bw.x + bw.width <= 390 && await p.locator('[data-testid="bag-checkout"]').isVisible(), JSON.stringify(bw));
+  ok("mobile: page behind the cart can't scroll", await p.evaluate(() => document.documentElement.style.overflow === "hidden"));
+  if (process.env.SHOT_DIR) await p.screenshot({ path: process.env.SHOT_DIR + "/m-bag.png" }); await p.context().close(); }
 console.log(res.join("\n")); console.log("FAILED:", res.filter(r => r.startsWith("FAIL")).length, "/", res.length); console.log("PAGE ERRORS:", errs.length ? [...new Set(errs)].slice(0, 5) : "none"); await b.close();

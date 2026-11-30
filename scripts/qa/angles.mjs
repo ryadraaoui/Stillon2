@@ -23,9 +23,9 @@ if (shop) {
   await p.goto(`${base}/go/day-isnt-done?utm_source=meta&utm_campaign=angle-test&utm_content=ad3`, { waitUntil: "networkidle" });
   const prices = await p.locator('[data-testid="buy-offers"] [data-price]').allInnerTexts(); ok("Shopify prices on the angle page, 1 or 2 boxes only", prices.join(",") === "$41,$72", prices.join(","));
   await p.locator('[data-testid="buy-offers"] button').nth(1).click();
-  await p.click('[data-testid="buy-preorder"]'); await p.waitForTimeout(600);
+  await p.click('[data-testid="buy-preorder"]'); await p.waitForSelector('[data-testid="bag-line"]', { timeout: 8000 }).catch(() => null);
   ok("pre-order opens the bag with the 2-box bundle", /everyday|2 boxes/i.test(await p.locator('[data-testid="bag"]').innerText()));
-  await p.click('[data-testid="bag"] button:has-text("Secure checkout")'); await p.waitForURL("**/checkout-mock/**", { timeout: 10000 }).catch(() => null);
+  await p.click('[data-testid="bag"] [data-testid="bag-checkout"]'); await p.waitForURL("**/checkout-mock/**", { timeout: 10000 }).catch(() => null);
   const last = await (await fetch(shopMock + "/__last")).json();
   const attrs = Object.fromEntries((last.attributes ?? []).map((a) => [a.key, a.value]));
   ok("order tagged with the angle", attrs.angle === "day-isnt-done", JSON.stringify(attrs));
@@ -36,14 +36,14 @@ if (shop) {
   const q = await mk({ width: 390, height: 844 });
   await q.goto(`${base}/products/energy-strips?utm_source=ig`, { waitUntil: "networkidle" });
   ok("pdp: 2 boxes preselected at $72", (await q.locator('[data-testid="pdp-price"]').innerText()) === "$72");
-  ok("pdp: saving is real (2 × $41 − $72)", (await q.locator('[data-testid="pdp-save"]').innerText()).toLowerCase() === "save $10");
+  ok("pdp: saving is real (2 × $41 − $72)", (await q.locator('[data-testid="pdp-save"]').innerText()).toLowerCase().startsWith("save $10"));
   ok("pdp: no ratings, customer counts or gifts", !/★|customers|free gift|\/5/i.test(await q.locator("main").innerText()));
   ok("pdp: no ON Tag or subscription", !/ON Tag|ON Repeat/i.test(await q.locator("main").innerText()));
   const ov = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok("pdp: no sideways scroll on a phone", ov <= 0, String(ov));
   await q.locator('[data-testid="pdp-offers"] button').first().click(); ok("pdp: 1 box → $41, no saving badge", (await q.locator('[data-testid="pdp-price"]').innerText()) === "$41" && (await q.locator('[data-testid="pdp-save"]').count()) === 0);
-  await q.locator('[data-testid="pdp-add"]').click(); await q.waitForTimeout(600);
+  await q.locator('[data-testid="pdp-add"]').click(); await q.waitForSelector('[data-testid="bag-line"]', { timeout: 8000 }).catch(() => null);
   ok("pdp: pre-order opens the bag", /1 box|the intro/i.test(await q.locator('[data-testid="bag"]').innerText()));
-  await q.click('[data-testid="bag"] button:has-text("Secure checkout")'); await q.waitForURL("**/checkout-mock/**", { timeout: 10000 }).catch(() => null);
+  await q.click('[data-testid="bag"] [data-testid="bag-checkout"]'); await q.waitForURL("**/checkout-mock/**", { timeout: 10000 }).catch(() => null);
   const l2 = await (await fetch(shopMock + "/__last")).json(); ok("pdp: order carries utm_source", (l2.attributes ?? []).some((a) => a.key === "utm_source" && a.value === "ig"), JSON.stringify(l2.attributes));
   await q.context().close();
 } else {

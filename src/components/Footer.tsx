@@ -1,58 +1,62 @@
 import Link from "next/link";
-import { CtaText } from "./Cart";
-import { EARLY_ACCESS, SITE } from "@/lib/site";
+import { PRODUCT, SITE, WARNING } from "@/lib/site";
 import { Logo } from "./Brand";
 
+/** Footer: shop, help, legal. Contact and Instagram appear only when they are configured, so nothing dead ships. */
 export function Footer() {
-  const links: [string, string][] = [
-    ["/products/energy-strips", "Shop"],
-    ["/story", "Our story"],
-    ["/faq", "FAQ"],
-    ["/shipping", "Shipping & returns"],
-  ];
-  const l = "link-u py-1 text-sm font-bold";
+  const l = "link-u py-1 text-[14px] font-bold";
+  const col = "flex flex-col items-start gap-1.5";
+  const h = "mb-2 text-[11px] font-bold tracking-[0.14em] text-grey uppercase";
   return (
-    <footer className="wrap bg-ivory pt-12 pb-8">
-      <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+    <footer className="wrap border-t border-ink/12 bg-ivory pt-14 pb-[max(32px,env(safe-area-inset-bottom))]">
+      <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Link href="/" aria-label="Still ON. — home">
-            <Logo decorative className="h-8 w-auto" />
+          <Link href="/" aria-label="Still ON. — home" className="inline-block">
+            <Logo decorative className="h-9 w-auto" />
           </Link>
-          <p className="mt-3 text-sm text-grey">{SITE.tagline}.</p>
+          <p className="mt-3 max-w-[26ch] text-[14px] text-grey">Caffeine, without the can. {PRODUCT.number} Energy strips, mint.</p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-1">
-          {links.map(([h, t]) => (
-            <Link key={h} href={h} className={l}>
-              {t}
-            </Link>
-          ))}
+        <nav aria-label="Shop" className={col}>
+          <p className={h}>Shop</p>
+          <Link href="/products/energy-strips" className={l}>
+            {PRODUCT.number} Energy strips
+          </Link>
+          <Link href="/story" className={l}>
+            Our story
+          </Link>
+        </nav>
+        <nav aria-label="Help" className={col}>
+          <p className={h}>Help</p>
+          <Link href="/faq" className={l}>
+            FAQ
+          </Link>
+          <Link href="/shipping" className={l}>
+            Shipping & returns
+          </Link>
           {SITE.contactEmail && (
             <a href={`mailto:${SITE.contactEmail}`} className={l}>
               Contact
             </a>
           )}
+        </nav>
+        <nav aria-label="Legal" className={col}>
+          <p className={h}>Legal</p>
+          <Link href="/privacy" className={l}>
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className={l}>
+            Terms
+          </Link>
           {SITE.instagram && (
             <a href={SITE.instagram} className={l} rel="noopener noreferrer" target="_blank">
               Instagram
             </a>
           )}
-          <Link href={EARLY_ACCESS} className={`${l} text-pinkdeep`}>
-            <CtaText />
-          </Link>
         </nav>
       </div>
-      <div className="mt-10 flex flex-col gap-2 border-t border-ink/15 pt-5 text-xs text-grey md:flex-row md:justify-between">
-        <p>
-          © {new Date().getFullYear()} Still ON. · Contains caffeine: 40 mg per strip. Read the label before use.
-        </p>
-        <p className="flex gap-5">
-          <Link href="/privacy" className="link-u">
-            Privacy Policy
-          </Link>
-          <Link href="/terms" className="link-u">
-            Terms
-          </Link>
-        </p>
+      <div className="mt-12 border-t border-ink/12 pt-5 text-[12px] leading-relaxed text-grey">
+        <p className="max-w-[110ch]">{WARNING}</p>
+        <p className="mt-3">© {new Date().getFullYear()} Still ON.</p>
       </div>
     </footer>
   );

@@ -21,7 +21,7 @@ const IMAGES: Record<AngleImage, StaticImageData> = { strip, tennis, boxer, box 
  * Shopify off: the same page collects waitlist emails tagged with this angle.
  */
 export function AngleLanding({ angle }: { angle: Angle }) {
-  const { shop, currency, from } = useShop();
+  const { buyable: shop, currency, from } = useShop();
   const hero = useRef<HTMLElement>(null);
   const buy = useRef<HTMLElement>(null);
   const sticky = useStickyBar([hero, buy]);
@@ -32,7 +32,7 @@ export function AngleLanding({ angle }: { angle: Angle }) {
   }, [angle.slug]);
 
   return (
-    <div className="bg-white text-ink">
+    <div className="bg-ivory text-ink">
       {/* 1. Angle + product + one button */}
       <section ref={hero} className="wrap grid gap-8 pt-[calc(var(--header-h)+12px)] pb-12 md:min-h-[92svh] md:grid-cols-[1.1fr_1fr] md:items-center md:gap-14 md:pb-16">
         <div className="order-2 -mt-2 md:order-1 md:mt-0">
