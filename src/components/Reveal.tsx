@@ -9,7 +9,7 @@ export function Reveal({
   className = "",
   children,
   ...rest
-}: { as?: keyof React.JSX.IntrinsicElements; variant?: "rv" | "rv-img" | "lines"; delay?: number; className?: string; children?: React.ReactNode } & Record<string, unknown>) {
+}: { as?: keyof React.JSX.IntrinsicElements; variant?: "rv" | "rv-img" | "rv-photo" | "lines"; delay?: number; className?: string; children?: React.ReactNode } & Record<string, unknown>) {
   const ref = useRef<HTMLDivElement>(null);
   const Tag = as as "div";
   useEffect(() => {
