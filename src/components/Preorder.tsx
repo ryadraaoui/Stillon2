@@ -148,6 +148,7 @@ export function ShortFaq() {
   const [caf] = FORMULA;
   const items: [string, string][] = [
     ["What is Still ON.?", "Caffeine, without the can. A thin mint strip that dissolves on your tongue, each one sealed in its own sachet."],
+    ["Why a strip instead of coffee?", "Coffee is great when you have the time and a cup. A strip is for when you don’t: no water, nothing to carry or finish, 0 g sugar, and the amount is printed on the sachet."],
     ["How do you use it?", DIRECTIONS.join(" ")],
     ["How much caffeine is in one strip?", `${caf.amount} mg, less than a typical cup of coffee. Do not exceed 2 strips in 24 hours (80 mg). Not for children, pregnant or nursing women, or anyone sensitive to caffeine.`],
     ["When will orders ship?", SHIPS ? `Pre-orders ship ${SHIPS}. We email you when yours leaves.` : "We’ll email your ship date as soon as the first stock lands. If a pre-order is delayed, you can cancel for a full refund."],

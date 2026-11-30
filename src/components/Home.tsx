@@ -13,15 +13,25 @@ import { CampaignReel } from "./Campaign";
 import hero from "@/assets/bw-hero.webp";
 import closing from "@/assets/bw-closing.webp";
 import box3q from "@/assets/product/box-3q.webp";
+import stripHand from "@/assets/bw-strip-hand.webp";
 import sleeve from "@/assets/product/drawer-sleeve.webp";
 import tray from "@/assets/product/drawer-tray.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Angle 01, the practical argument: why the format beats carrying a drink. */
 const DIFFERENCE = [
-  { t: "No water.", l: "One strip on the tongue. It dissolves." },
-  { t: "40 mg caffeine.", l: "Plus 40 mg L-theanine. Less caffeine than a typical coffee." },
-  { t: "Pocket-sized.", l: "Each strip sealed in a sachet smaller than a card." },
+  { t: "No water.", l: "On the tongue, it dissolves. On the train, the flight, the gym floor." },
+  { t: "No sugar.", l: "0 g sugar per strip. Mint." },
+  { t: "40 mg caffeine.", l: "Plus 40 mg L-theanine. Printed on every sachet." },
+  { t: "Pocket-sized.", l: "Each strip sealed in its own sachet, smaller than a card." },
+];
+/** Angle 02, personal relevance: moments people recognise. No promises about what the strip does to them. */
+const MOMENTS = [
+  { at: "3:00 PM", t: "The meeting after the meeting." },
+  { at: "4:30 PM", t: "Library, hour four." },
+  { at: "6:15 PM", t: "Shift two starts now." },
+  { at: "7:00 PM", t: "Practice, straight from work." },
 ];
 const HERO_LINES = ["Caffeine,", "without", "the can."];
 
@@ -61,7 +71,7 @@ function DrawerReveal() {
         <div className="text-center">
           <p className="eyebrow text-ivory/60">{PRODUCT.number} · The box</p>
           <h2 id="drawer-h" className="display display-italic mt-3 text-[12vw] md:text-[4.2vw]">
-            Slide it open.
+            40 mg. No guesswork<span className="text-pink">.</span>
           </h2>
         </div>
         {/* sleeve + drawer, sized from the render: drawer = 72.9% of the sleeve's width */}
@@ -78,8 +88,8 @@ function DrawerReveal() {
             </div>
           </div>
         </div>
-        <p data-dr-cap className="max-w-[34ch] text-center text-[15px] text-ivory/70">
-          Ivory sleeve. Pink drawer. 30 strips, each in its own sachet.
+        <p data-dr-cap className="max-w-[46ch] text-center text-[15px] text-ivory/75">
+          40 mg caffeine · 40 mg L-theanine · 2.4 mcg vitamin B12 · 0 g sugar, printed on every sachet. 30 strips per box.
         </p>
       </div>
     </section>
@@ -156,37 +166,70 @@ export function Home() {
         </div>
       </section>
 
-      {/* 2. Why Still ON.: three lines of type, hairlines, nothing else */}
-      <section className="wrap py-14 md:py-24">
-        <p className="eyebrow mb-8 text-grey md:mb-12">Why a strip</p>
-        <ul className="grid md:grid-cols-3" data-testid="reasons">
+      {/* 2. The day isn't done: the moments, one photograph */}
+      <section className="wrap py-16 md:py-28" aria-labelledby="day-h">
+        <div className="grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
+          <div className="flex flex-col justify-between gap-10">
+            <div>
+              <p className="eyebrow text-grey">Sound familiar?</p>
+              <h2 id="day-h" className="display display-italic mt-4 text-[17vw] md:text-[7.4vw]">
+                The day
+                <br />
+                isn’t done<span className="text-pink">.</span>
+              </h2>
+            </div>
+            <ul className="border-t border-ink/15" data-testid="moments">
+              {MOMENTS.map((m, i) => (
+                <Reveal as="li" key={m.at} delay={i * 80} className="flex items-baseline gap-5 border-b border-ink/15 py-4 md:gap-8 md:py-5">
+                  <span className="w-[74px] flex-none text-[13px] font-bold text-pinkdeep tabular-nums md:w-[90px] md:text-[14px]">{m.at}</span>
+                  <span className="text-[19px] leading-tight font-black uppercase md:text-[24px]">{m.t}</span>
+                </Reveal>
+              ))}
+            </ul>
+            <p className="max-w-[36ch] text-[16px] font-semibold">More day than coffee break. One strip, already in your pocket.</p>
+          </div>
+          <Reveal variant="rv-photo" className="relative aspect-[4/5] bg-bone md:aspect-auto md:min-h-[78svh]">
+            <Image src={stripHand} alt="Black-and-white: a woman in a black tank top holds one white Still ON. strip between two fingers, pink nail." fill sizes="(max-width: 768px) 92vw, 42vw" className="object-cover object-[50%_30%]" />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 3. No can. No cup. No water.: the format, in four lines of type */}
+      <section className="wrap border-t border-ink/12 py-14 md:py-24" aria-labelledby="format-h">
+        <h2 id="format-h" className="display display-italic text-[13vw] md:text-[6vw]">
+          No can. <br className="md:hidden" />
+          No cup.
+          <br />
+          No water<span className="text-pink">.</span>
+        </h2>
+        <ul className="mt-10 grid grid-cols-2 gap-x-5 md:mt-16 md:grid-cols-4" data-testid="reasons">
           {DIFFERENCE.map((p, i) => (
-            <Reveal as="li" key={p.t} delay={i * 90} className="border-b border-ink/12 py-7 first:pt-0 md:border-b-0 md:border-l md:px-8 md:py-2 md:first:border-l-0 md:first:pl-0">
+            <Reveal as="li" key={p.t} delay={i * 80} className="border-t border-ink/15 pt-4 pb-8 md:pr-6">
               <span className="text-[12px] font-bold text-pinkdeep tabular-nums">0{i + 1}</span>
-              <h2 className="display display-italic mt-3 text-[11.5vw] whitespace-nowrap md:text-[2.8vw] xl:text-[3.5vw]">{p.t}</h2>
-              <p className="mt-2 max-w-[30ch] text-[15px] text-grey">{p.l}</p>
+              <h3 className="display display-italic mt-2 text-[7.4vw] md:text-[2.5vw]">{p.t}</h3>
+              <p className="mt-2 max-w-[28ch] text-[14px] text-grey md:text-[15px]">{p.l}</p>
             </Reveal>
           ))}
         </ul>
       </section>
 
-      {/* 3. Signature moment: the box opens */}
+      {/* 4. 40 mg. No guesswork.: the box opens */}
       <DrawerReveal />
 
-      {/* 4. The lifestyle: the campaign reel */}
+      {/* 5. Not done yet: the campaign reel */}
       <CampaignReel cta={cta} />
 
-      {/* 5. Shop N°01 */}
+      {/* 6. Shop N°01 */}
       <section id="buy" ref={buy} className="wrap scroll-mt-[calc(var(--header-h)+12px)] border-t border-ink/12 bg-white py-16 md:py-24">
         <Reveal>
           <BuyBlock source="home" />
         </Reveal>
       </section>
 
-      {/* 6. Questions */}
+      {/* 7. Questions */}
       <ShortFaq />
 
-      {/* 7. Closer: one line, one photograph, one button */}
+      {/* 8. Closer: one line, one photograph, one button */}
       <section data-nav-tone="dark" className="grid bg-pink text-white md:grid-cols-[1.15fr_0.85fr]">
         <Reveal variant="lines" className="wrap order-2 flex flex-col items-start justify-end gap-8 py-14 md:order-1 md:py-20">
           <p className="display display-italic text-[19vw] md:text-[9vw]">

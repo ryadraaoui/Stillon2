@@ -35,7 +35,7 @@ for (const [vn, vp] of [["small-mobile", { width: 320, height: 640 }], ["mobile"
   const top = await p.evaluate(() => document.getElementById("buy").getBoundingClientRect().top); ok("header CTA lands on the buy section", top >= 0 && top < 340, String(Math.round(top)));
   const forms = await p.evaluate(() => document.querySelectorAll("main form").length); ok("homepage has exactly one signup form", forms === 1, String(forms));
   } else { await p.goto(base + "/", { waitUntil: "networkidle" }); }
-  const secs = await p.evaluate(() => document.querySelectorAll("main section").length); ok("homepage has seven short sections", secs === 7, String(secs));
+  const secs = await p.evaluate(() => document.querySelectorAll("main section").length); ok("homepage has eight short sections", secs === 8, String(secs));
   const ctas = await p.evaluate(() => [...document.querySelectorAll("a.btn, button.btn")].map(e => e.textContent.trim().toLowerCase())); if (mode === "prelaunch") ok("primary CTA wording is consistent", ctas.filter(c => c === "get early access").length >= 2 && !ctas.some(c => /buy now|shop now|launch list|tell me/.test(c)), ctas.join(" | "));
   await p.goto(base + "/faq", { waitUntil: "networkidle" }); const b2 = p.locator("#faq-b-2"); await b2.click(); ok("FAQ opens", await b2.getAttribute("aria-expanded") === "true"); ok("FAQ single-open", await p.locator("#faq-b-0").getAttribute("aria-expanded") === "false");
   await p.context().close(); }
@@ -87,7 +87,7 @@ if (mode === "prelaunch") {
   { const q = await page(D); await q.goto(base + "/", { waitUntil: "load" }); await q.waitForTimeout(700); const hero = await q.locator("main section").first().innerText();
     ok("hero: says what it is, the dose, and no water", /caffeine,\s+without\s+the can/i.test(hero) && /40 mg caffeine/i.test(hero) && /no water/i.test(hero), hero.slice(0, 160).replace(/\n/g, " | "));
     const len = await q.evaluate(() => document.querySelector("main").innerText.split(/\s+/).length); ok("homepage stays short (under 450 words)", len < 450, String(len));
-    const rs = await q.evaluate(() => [...document.querySelectorAll('[data-testid="reasons"] h2')].map(h => h.textContent.trim())); ok("reasons: three, no water / 40 mg / pocket", rs.length === 3 && /no water/i.test(rs[0]) && /40 mg/i.test(rs[1]) && /pocket/i.test(rs[2]), rs.join(" | "));
+    const rs = await q.evaluate(() => [...document.querySelectorAll('[data-testid="reasons"] h3')].map(h => h.textContent.trim())); ok("reasons: four, no water / no sugar / 40 mg / pocket", rs.length === 4 && /no water/i.test(rs[0]) && /no sugar/i.test(rs[1]) && /40 mg/i.test(rs[2]) && /pocket/i.test(rs[3]), rs.join(" | "));
     ok("buy heading in prelaunch: Be first in line.", /be first in line\./i.test(await q.locator("#buy").innerText()));
 
     const banned = /no crash|no jitter|jitter-free|zero sugar|sugar[- ]free|instant energy|faster than coffee|clinically|lab[- ]tested|third[- ]party|certified|gmp|doctor|bestseller|most popular|\d[\d,]*\+? (customers|reviews)|★|healthier/i;
@@ -97,7 +97,7 @@ if (mode === "prelaunch") {
 
     await q.goto(base + "/story", { waitUntil: "load" }); await q.waitForTimeout(700); ok("story: leads with why it exists", /caffeine,\s+without the can/i.test(await q.locator("h1").innerText()));
     const ev = await q.evaluate(async () => { const got = []; window.addEventListener("stillon:track", e => got.push(e.detail.event + ":" + e.detail.copy_variant)); return got; }); void ev; await q.context().close(); }
-  await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" }); ok("prelaunch status is shown", /coming soon/i.test(await p.locator("main").innerText()) && await p.locator('[data-testid="waitlist-form"]').count() === 1);
+  await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" }); ok("prelaunch status is shown", /first access/i.test(await p.locator("main").innerText()) && await p.locator('[data-testid="waitlist-form"]').count() === 1);
   await p.goto(base + "/", { waitUntil: "networkidle" }); const o = p.locator("#buy"); await o.scrollIntoViewIfNeeded();
   const mail = `qa-${Date.now()}@example.com`; const f = o.locator("form"); let sent = null; p.on("request", r => { if (r.url().includes("/api/notify") && r.method() === "POST") sent = r.postDataJSON(); });
   await f.locator('input[type=email]').fill("not-an-email"); await f.locator("button[type=submit]").click(); await p.waitForTimeout(300); ok("signup: invalid email blocked", sent === null);

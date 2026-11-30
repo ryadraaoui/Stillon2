@@ -3,7 +3,7 @@ export const SITE = {
   name: "Still ON.",
   tagline: "Dissolvable caffeine strips",
   city: "Montréal",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.stillonn.com",
   // Optional. Footer links for these appear only when the value is set, so nothing dead or invented ships.
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? "",
@@ -38,7 +38,9 @@ export const WARNING = "Contains caffeine. Not recommended for children, pregnan
 export const DIRECTIONS = ["Peel the sachet open.", "Place one strip on your tongue.", "Let it dissolve. No water needed."] as const;
 export const INGREDIENTS_OTHER = "Pullulan, mint flavor, sucralose.";
 /** One line used by the shop blocks, built from the facts above. */
-export const SPEC_LINE = `${FORMULA[0].amount} ${FORMULA[0].unit} caffeine + ${FORMULA[1].amount} ${FORMULA[1].unit} L-theanine · ${PRODUCT.flavourEn} · ${PRODUCT.count} strips`;
+export const SPEC_LINE = `${FORMULA[0].amount} ${FORMULA[0].unit} caffeine · ${FORMULA[1].amount} ${FORMULA[1].unit} L-theanine · 0 g sugar · ${PRODUCT.flavourEn}`;
+/** Quantity, shown on its own line next to the spec line. */
+export const QTY_LINE = `${PRODUCT.count} strips / box`;
 
 export const NAV = [
   { href: "/products/energy-strips", label: "Shop" },

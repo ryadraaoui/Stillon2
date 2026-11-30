@@ -239,7 +239,7 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="text-[15px] leading-tight font-black uppercase">N°01 Energy Strips</p>
-                          <p className="mt-1 text-[13px] text-grey">{o ? `${o.boxes} ${o.boxes === 1 ? "box" : "boxes"} · ${o.strips} strips · Mint` : "Energy strips"}</p>
+                          <p className="mt-1 text-[13px] text-grey">{o ? `${o.boxes} ${o.boxes === 1 ? "box" : "boxes"} · ${o.strips} strips · Mint · 0 g sugar` : "Energy strips"}</p>
                         </div>
                         <p className="text-[16px] font-black tabular-nums" data-testid="bag-line-price">
                           {m(l.total)}

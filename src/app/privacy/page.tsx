@@ -16,7 +16,7 @@ export default function Privacy() {
       <h2>What we do not do</h2>
       <p>We do not sell your email address. The cart on this site stores its contents in your own browser, not on our servers.</p>
       <h2>Payments</h2>
-      <p>When the shop opens, payments will be processed by Stripe. Card details go to Stripe and never touch this website.</p>
+      <p>When the shop opens, payments will be processed by Shopify on its own checkout page. Card details go to Shopify and never touch this website.</p>
       <ContactLine />
     </Legal>
   );

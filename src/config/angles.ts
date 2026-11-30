@@ -28,7 +28,7 @@ export const ANGLES: Angle[] = [
     points: [
       { t: "Nothing to carry", l: "A sachet smaller than a credit card. It lives in your pocket." },
       { t: "Nothing to finish", l: "One strip on the tongue. It dissolves. That’s it." },
-      { t: "No sugar", l: "40 mg caffeine and 40 mg L-theanine. Mint." },
+      { t: "No sugar", l: "0 g sugar. 40 mg caffeine, 40 mg L-theanine. Mint." },
     ],
     image: "strip",
     imageAlt: "A woman holds a small white Still ON. strip between two fingers, pink nail.",
@@ -39,7 +39,7 @@ export const ANGLES: Angle[] = [
     question: "When do I need it?",
     name: "The day isn’t done.",
     headline: ["The day", "isn’t done."],
-    sub: "For the 3 PM wall, the second shift and the late session. A lighter dose you can take later in the day.",
+    sub: "For the 3 PM wall, the second shift and the long study session. 40 mg, already in your pocket.",
     points: [
       { t: "3 PM, not a third coffee", l: "One strip when the afternoon drops. No line, no cup." },
       { t: "A lighter dose", l: "40 mg. Less caffeine than a typical cup of coffee." },

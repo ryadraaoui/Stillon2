@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { money, offerConfig, type OfferId } from "@/config/offers";
-import { DIRECTIONS, FORMULA, INGREDIENTS_OTHER, PRODUCT, SPEC_LINE, WARNING } from "@/lib/site";
+import { DIRECTIONS, FORMULA, INGREDIENTS_OTHER, PRODUCT, QTY_LINE, SPEC_LINE, WARNING } from "@/lib/site";
 import { track } from "@/lib/track";
 import { captureAttribution } from "@/lib/attribution";
 import { useBag } from "./Bag";
@@ -83,7 +83,15 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
     bag.add({ offer: offer.id });
   };
 
+  const perStrip = offer.oneTimePrice / offer.strips;
   const details: [string, React.ReactNode][] = [
+    [
+      "Why a strip?",
+      <span key="w">
+        No can, no cup, no water: one strip goes on your tongue and dissolves, so there is nothing to carry or finish. Each one is sealed in its own sachet, smaller than a card, with 0 g sugar and the exact amount printed on it.
+        {buyable ? ` ${offer.boxes} ${offer.boxes === 1 ? "box" : "boxes"} is ${offer.strips} strips, ${money(perStrip, currency)} a strip.` : ""}
+      </span>,
+    ],
     [
       "What’s inside",
       <span key="i" data-testid="usage">
@@ -93,7 +101,7 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
     ["How to use", DIRECTIONS.join(" ")],
     ["Shipping & pre-order", state === "preorder" ? (SHIPS ? `Pre-orders ship ${SHIPS}. We email you when yours leaves. If it’s delayed, you can cancel for a full refund. Shipping cost is calculated at checkout.` : "We email your ship date as soon as the first stock lands. If your pre-order is delayed, you can cancel for a full refund. Shipping cost is calculated at checkout.") : "Shipping cost and timing are shown at checkout before you pay."],
     [
-      "Safety & FAQ",
+      "Caffeine & safety",
       <span key="s">
         {WARNING}{" "}
         <Link href="/faq" className="link-u font-bold text-ink">
@@ -146,7 +154,8 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
           <p className="eyebrow text-grey">Still ON. / {PRODUCT.number}</p>
           <h1 className="display display-italic mt-3 text-[15vw] md:text-[5.4vw]">Energy strips<span className="text-pink">.</span></h1>
           <p className="mt-3 text-[18px] font-bold">Caffeine, without the can.</p>
-          <p className="mt-1 text-[15px] text-grey">{SPEC_LINE}</p>
+          <p className="mt-2 text-[12px] font-bold tracking-[0.1em] uppercase" data-testid="pdp-spec">{SPEC_LINE}</p>
+          <p className="mt-1 text-[12px] font-bold tracking-[0.1em] text-grey uppercase">{QTY_LINE}</p>
 
           <div ref={buyRef} id="buy" className="mt-7 scroll-mt-28">
             {buyable ? (
@@ -171,7 +180,7 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
               </>
             ) : (
               <div>
-                <p className="mb-4 text-[16px] text-grey">{state === "sold_out" ? "Sold out for now. Leave your email and you’ll hear first when the next batch is ready." : "Coming soon. Leave your email and you’ll hear first, with the price."}</p>
+                <p className="mb-4 text-[16px] text-grey">{state === "sold_out" ? "Sold out for now. Leave your email and you’ll hear first when the next batch is ready." : "Get first access to the N°01 drop. Leave your email and we’ll tell you the moment pre-orders open, with the price."}</p>
                 <WaitlistForm source={state === "sold_out" ? "pdp-sold-out" : "pdp"} tone="light" size="md" />
               </div>
             )}
