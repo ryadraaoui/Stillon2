@@ -6,7 +6,8 @@ const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } }))
 await p.goto(base + "/products/energy-strips", { waitUntil: "load" }); await p.waitForTimeout(800);
 ok("product page: bundle cards and pre-order button", await p.locator('[data-testid="pdp-offers"] [role="radio"]').count() === 2 && await p.locator('[data-testid="pdp-add"]').isVisible());
 ok("product page: no reviews or stars until real ones exist", await p.locator('[data-testid="rating-row"], [data-testid="reviews"]').count() === 0 && !/★|sample review/i.test(await p.locator("main").innerText()));
-ok("product page: module copy, labelled bundles, formula and Why a strip", /30 individually wrapped strips/i.test(await p.locator('[data-testid="pdp-benefits"]').innerText()) && /try n°01/i.test(await p.locator('[data-testid="pdp-offers"]').innerText()) && /better value/i.test(await p.locator('[data-testid="pdp-offers"]').innerText()) && /accounted for/i.test(await p.locator('[data-testid="pdp-formula"]').innerText()) && (await p.locator('[data-testid="pdp-faq"] summary').count()) === 7);
+ok("product page: 1 box preselected at $41", await p.locator('[data-testid="pdp-price"]').innerText() === "$41");
+ok("product page: module copy, compact bundles, 3 steps, formula, questions", /30 strips per box/i.test(await p.locator('[data-testid="pdp-benefits"]').innerText()) && /\$1\.37 \/ strip/i.test(await p.locator('[data-testid="pdp-offers"]').innerText()) && /save \$10/i.test(await p.locator('[data-testid="pdp-offers"]').innerText()) && (await p.locator('[data-testid="pdp-steps"] li').count()) === 3 && /accounted for/i.test(await p.locator('[data-testid="pdp-formula"]').innerText()) && (await p.locator('[data-testid="pdp-faq"] summary').count()) === 5);
 await p.locator('[data-testid="pdp-offers"] [role="radio"]').first().click();
 await p.locator('button[aria-label="More"]').click();
 ok("quantity 2 × 1 box shows $82 on the button", /\$82/.test(await p.locator('[data-testid="pdp-add"]').innerText()), await p.locator('[data-testid="pdp-add"]').innerText());
@@ -14,15 +15,14 @@ await p.locator('[data-testid="pdp-add"]').click(); await p.waitForSelector('[da
 const bag = p.locator('[data-testid="bag"]');
 ok("cart opens with 1 box × 2, subtotal $82", await bag.isVisible() && await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$82", await bag.locator('[data-testid="bag-subtotal"]').innerText().catch(() => "none"));
 await bag.locator('button[aria-label="Increase quantity"]').click(); await p.waitForTimeout(400);
-ok("free-shipping bar at the top, marked as a proposal", /free u\.s\. shipping unlocked/i.test(await bag.locator('[data-testid="ship-progress"]').innerText()) && /proposed/i.test(await bag.locator('[data-testid="ship-progress"]').innerText()));
+ok("no free-shipping bar while no shipping rule is active", await bag.locator('[data-testid="ship-progress"]').count() === 0);
 ok("cart quantity + → $123", await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$123");
 await bag.locator('button[aria-label="Decrease quantity"]').click(); await bag.locator('button[aria-label="Decrease quantity"]').click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(500);
 const up = bag.locator('[data-testid="upsell"]');
-ok("progress bar: $29 away from free U.S. shipping at $41", /\$29 away/i.test(await bag.locator('[data-testid="ship-progress"]').innerText()), await bag.locator('[data-testid="ship-progress"]').innerText().catch(() => "none"));
-ok("Make it two: a second box for $31 more, save $10, qualifies for shipping", await up.count() === 1 && /\$31 more/.test(await up.innerText()) && /save \$10/i.test(await up.innerText()) && /free u\.s\. shipping/i.test(await up.innerText()), await up.innerText().catch(() => "none"));
+ok("Make it two: a second box for $31 more, save $10", await up.count() === 1 && /\$31 more/.test(await up.innerText()) && /save \$10/i.test(await up.innerText()), await up.innerText().catch(() => "none"));
 if (await up.count()) { await up.getByRole("button", { name: /upgrade to 2 boxes/i }).click(); await p.waitForTimeout(400); }
 ok("Upgrade to 2 boxes replaces the line → one line, $72, bundle saving $10", await bag.locator('[data-testid="bag-line"]').count() === 1 && await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$72" && /\$10/.test(await bag.locator('[data-testid="bag-saved"]').innerText().catch(() => "")));
-ok("bar unlocked at $72", /unlocked/i.test(await bag.locator('[data-testid="ship-progress"]').innerText()));
+ok("checkout stays visible in the cart", await bag.locator('[data-testid="bag-checkout"]').isVisible());
 await p.reload({ waitUntil: "load" }); await p.waitForTimeout(800);
 ok("cart survives a reload", /1/.test(await p.locator('[data-testid="bag-button"]').innerText()));
 await p.locator('[data-testid="bag-button"]').click(); await p.waitForTimeout(400);

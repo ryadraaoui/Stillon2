@@ -35,7 +35,8 @@ if (shop) {
   // product page
   const q = await mk({ width: 390, height: 844 });
   await q.goto(`${base}/products/energy-strips?utm_source=ig`, { waitUntil: "networkidle" });
-  ok("pdp: 2 boxes preselected at $72", (await q.locator('[data-testid="pdp-price"]').innerText()) === "$72");
+  ok("pdp: 1 box preselected at $41", (await q.locator('[data-testid="pdp-price"]').innerText()) === "$41");
+  await q.locator('[data-testid="pdp-offers"] button').nth(1).click(); ok("pdp: 2 boxes → $72", (await q.locator('[data-testid="pdp-price"]').innerText()) === "$72");
   ok("pdp: saving is real (2 × $41 − $72)", (await q.locator('[data-testid="pdp-save"]').innerText()).toLowerCase().startsWith("save $10"));
   ok("pdp: no ratings, customer counts or gifts", !/★|customers|free gift|\/5/i.test(await q.locator("main").innerText()));
   ok("pdp: no ON Tag or subscription", !/ON Tag|ON Repeat/i.test(await q.locator("main").innerText()));

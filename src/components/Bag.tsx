@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { FREE_SHIPPING_US, money, offerConfig, PROPOSED_FREE_SHIPPING_US, type Interval, type OfferId, type PurchaseType } from "@/config/offers";
+import { FREE_SHIPPING_US, money, offerConfig, type Interval, type OfferId, type PurchaseType } from "@/config/offers";
 import { DEMO_SHOP, launchState, SHIPS } from "@/config/launch";
 import { track } from "@/lib/track";
 import { readAttribution } from "@/lib/attribution";
@@ -209,8 +209,9 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
 
   // Free U.S. shipping: only a threshold Shopify really applies (env), or the proposed one on demo previews, labelled so.
   const currency = cart?.currency ?? shop?.currency ?? "USD";
-  const threshold = currency === "USD" ? (FREE_SHIPPING_US ?? (demo ? PROPOSED_FREE_SHIPPING_US : null)) : null;
-  const proposed = !FREE_SHIPPING_US && demo;
+  // Only a threshold that Shopify really applies (set in env once the shipping rule is live). No proposals in the cart.
+  const threshold = currency === "USD" ? FREE_SHIPPING_US : null;
+  const proposed = false;
   const subtotal = cart?.subtotal ?? 0;
   // the real saving in the cart: each multi-box bundle vs the same number of single boxes
   const saved = one ? lines.reduce((n, l) => { const o = offerOf(l.offer); return o && o.boxes > 1 ? n + Math.max(0, one.oneTimePrice * o.boxes - l.unit) * l.quantity : n; }, 0) : 0;
@@ -277,13 +278,13 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
         aria-busy={busy}
         data-lenis-prevent
         data-testid="bag"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col bg-ivory text-ink shadow-[-30px_0_80px_-30px_rgba(0,0,0,0.35)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${isOpen ? "translate-x-0" : "translate-x-[calc(100%+80px)]"}`}
+        className={`absolute inset-x-0 bottom-0 flex max-h-[90svh] flex-col overflow-hidden rounded-t-[20px] bg-ivory text-ink shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.35)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none md:inset-x-auto md:top-3 md:right-3 md:bottom-auto md:max-h-[calc(100svh-24px)] md:w-[420px] md:rounded-[16px] md:shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)] ${isOpen ? "translate-y-0 md:translate-x-0" : "translate-y-[calc(100%+40px)] md:translate-y-0 md:translate-x-[calc(100%+40px)]"}`}
       >
-        <div className="flex items-center justify-between border-b border-ink/12 px-6 pt-[max(20px,env(safe-area-inset-top))] pb-4">
-          <h2 className="display display-italic text-[30px] leading-none">
-            Your cart<span className="text-pink">.</span>
+        <div className="flex items-center justify-between px-5 pt-4 pb-3">
+          <h2 className="text-[13px] font-black tracking-[0.14em] uppercase">
+            Your cart{cart?.totalQuantity ? <span className="ml-2 text-grey tabular-nums">({cart.totalQuantity})</span> : null}
           </h2>
-          <button type="button" data-autofocus onClick={close} className="-mr-2 grid h-11 w-11 place-items-center text-[22px] leading-none" aria-label="Close cart">
+          <button type="button" data-autofocus onClick={close} className="-mr-2 grid h-10 w-10 place-items-center rounded-full text-[20px] leading-none transition-colors hover:bg-ink/6" aria-label="Close cart">
             ×
           </button>
         </div>
@@ -291,14 +292,14 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
         {threshold && lines.length > 0 ? <ShippingProgress subtotal={subtotal} threshold={threshold} proposed={proposed} m={m} /> : null}
 
         {lines.length === 0 ? (
-          <div className="flex flex-1 flex-col items-start justify-center gap-6 px-6 pb-16">
+          <div className="flex flex-col items-start gap-5 border-t border-ink/12 px-5 pt-6 pb-[max(28px,env(safe-area-inset-bottom))]">
             {busy ? (
               <p className="text-[15px] text-grey" role="status">
                 Adding to your cart…
               </p>
             ) : (
               <>
-                <p className="text-[44px] leading-[0.9] font-black tracking-[-0.045em] uppercase italic">
+                <p className="text-[34px] leading-[0.9] font-black tracking-[-0.045em] uppercase italic">
                   Nothing in here.
                   <br />
                   Yet<span className="text-pink">.</span>
@@ -316,27 +317,26 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
           </div>
         ) : (
           <>
-            <ul className={`flex-1 overflow-y-auto px-6 transition-opacity duration-200 ${busy ? "opacity-60" : ""}`}>
+            <ul className={`min-h-0 shrink overflow-y-auto border-t border-ink/12 px-5 transition-opacity duration-200 ${busy ? "opacity-60" : ""}`}>
               {lines.map((l) => {
                 const o = offerOf(l.offer);
                 return (
-                  <li key={l.id} className="grid grid-cols-[76px_1fr] gap-4 border-b border-ink/12 py-5" data-testid="bag-line">
-                    <div className="relative h-[92px]" aria-hidden="true">
-                      <Image src={boxShot} alt="" fill sizes="76px" className="object-contain" />
+                  <li key={l.id} className="grid grid-cols-[64px_1fr] gap-4 py-4" data-testid="bag-line">
+                    <div className="relative h-[76px] rounded-[8px] bg-white" aria-hidden="true">
+                      <Image src={boxShot} alt="" fill sizes="64px" className="object-contain p-1.5" />
                       {o && o.boxes > 1 && <span className="absolute -right-1 bottom-0 bg-ink px-1.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums">×{o.boxes}</span>}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="text-[15px] leading-tight font-black uppercase">N°01 Energy Strips</p>
-                          <p className="mt-1 text-[13px] text-grey">{o ? `${o.boxes} ${o.boxes === 1 ? "box" : "boxes"} · ${o.strips} strips · Mint · 0 g sugar` : "Energy strips"}</p>
+                          <p className="text-[14px] leading-tight font-black uppercase">N°01 Energy Strips</p>
+                          <p className="mt-1 text-[12px] text-grey">{o ? `${o.boxes} ${o.boxes === 1 ? "box" : "boxes"} · ${o.strips} strips · Mint` : "Energy strips"}</p>
                         </div>
-                        <p className="text-[16px] font-black tabular-nums" data-testid="bag-line-price">
+                        <p className="text-[15px] font-black tabular-nums" data-testid="bag-line-price">
                           {m(l.total)}
                         </p>
                       </div>
-                      <p className="mt-1 text-[12px] text-grey">{m(l.unit)} each</p>
-                      <div className="mt-2 flex items-center justify-between">
+                      <div className="mt-1 flex items-center justify-between">
                         <div className="-ml-3 inline-flex items-center" role="group" aria-label="Quantity">
                           <button type="button" className={step} onClick={() => run(() => call({ action: "update", cartId: cart!.id, lineId: l.id, quantity: l.quantity - 1 }))} disabled={busy || l.quantity <= 1} aria-label="Decrease quantity">
                             −
@@ -357,23 +357,23 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
                 );
               })}
               {upsell && (
-                <li className="py-5" data-testid="upsell">
-                  <div className="flex items-center justify-between gap-4 border-l-2 border-pink pl-4">
-                    <div>
-                      <p className="text-[15px] font-black uppercase">Make it two.</p>
-                      <p className="mt-1 text-[13px] text-grey">
-                        Add a second box for {m(upsell.extra)} more. Save {m(upsell.save)} vs two single boxes.{upsellShips ? (proposed ? " Reaches the proposed free U.S. shipping level." : " Qualifies for free U.S. shipping.") : ""}
-                      </p>
-                    </div>
-                    <button type="button" className="btn btn-pink btn-compact flex-none" disabled={busy} onClick={() => (track("upsell_accept", { to: upsell.to }), run(() => call({ action: "swap", cartId: cart!.id, lineId: upsell.line.id, offer: upsell.to })))}>
-                      Upgrade to 2 boxes
-                    </button>
+                <li className="mb-4 flex items-center justify-between gap-3 rounded-[10px] bg-white px-4 py-3" data-testid="upsell">
+                  <div className="min-w-0">
+                    <p className="text-[12px] font-black tracking-[0.06em] uppercase">
+                      Make it two<span className="text-pink">.</span>
+                    </p>
+                    <p className="mt-0.5 text-[12px] leading-snug text-grey">
+                      Add a second box for {m(upsell.extra)} more. Save {m(upsell.save)} versus two singles.{upsellShips ? " Ships free in the U.S." : ""}
+                    </p>
                   </div>
+                  <button type="button" className="flex-none rounded-full border border-ink px-3.5 py-2 text-[11px] font-black tracking-[0.06em] uppercase transition-colors hover:bg-ink hover:text-white disabled:opacity-40" disabled={busy} onClick={() => (track("upsell_accept", { to: upsell.to }), run(() => call({ action: "swap", cartId: cart!.id, lineId: upsell.line.id, offer: upsell.to })))}>
+                    Upgrade to 2 boxes
+                  </button>
                 </li>
               )}
             </ul>
 
-            <div className="border-t border-ink/12 px-6 pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+            <div className="border-t border-ink/12 px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))]">
               {saved > 0 && (
                 <p className="mb-2 flex items-baseline justify-between text-[13px] font-bold text-pinkdeep" data-testid="bag-saved">
                   <span>Bundle saving</span>
@@ -382,11 +382,11 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
               )}
               <div className="flex items-baseline justify-between">
                 <span className="text-[12px] font-bold tracking-[0.12em] uppercase">Subtotal</span>
-                <span className="text-[28px] leading-none font-black tracking-[-0.03em] tabular-nums" data-testid="bag-subtotal">
+                <span className="text-[22px] leading-none font-black tracking-[-0.02em] tabular-nums" data-testid="bag-subtotal">
                   {m(cart!.subtotal)}
                 </span>
               </div>
-              <p className="mt-2 text-[12px] leading-relaxed text-grey">
+              <p className="mt-1.5 text-[12px] leading-snug text-grey">
                 {state === "preorder" && (
                   <>
                     <strong className="text-ink">Pre-order.</strong> {SHIPS ? `Ships ${SHIPS}.` : "We email your ship date as soon as the stock lands."} If it’s delayed, you can cancel for a full refund.{" "}
@@ -400,11 +400,11 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
                 </p>
               )}
               {busy ? (
-                <span className="btn btn-pink mt-4 w-full opacity-60" aria-disabled="true">
+                <span className="btn btn-pink mt-3 w-full opacity-60" aria-disabled="true">
                   Updating…
                 </span>
               ) : (
-                <a href={cart!.checkoutUrl} className="btn btn-pink mt-4 w-full" data-testid="bag-checkout" onClick={() => track("checkout_start", { lines: lines.length, units: cart!.totalQuantity, angle: readAttribution().angle ?? "none" })}>
+                <a href={cart!.checkoutUrl} className="btn btn-pink mt-3 w-full" data-testid="bag-checkout" onClick={() => track("checkout_start", { lines: lines.length, units: cart!.totalQuantity, angle: readAttribution().angle ?? "none" })}>
                   Checkout
                 </a>
               )}
@@ -430,7 +430,7 @@ function ShippingProgress({ subtotal, threshold, proposed, m }: { subtotal: numb
   const left = Math.max(0, threshold - subtotal);
   const pct = Math.min(100, (subtotal / threshold) * 100);
   return (
-    <div className="border-b border-ink/12 px-6 py-4" data-testid="ship-progress" aria-live="polite">
+    <div className="mx-5 mb-3 rounded-[10px] bg-white px-4 py-3" data-testid="ship-progress" aria-live="polite">
       <p className="text-[12px] font-bold tracking-[0.08em] uppercase">{left > 0 ? <>You’re {m(left)} away from free U.S. shipping.</> : <>Free U.S. shipping unlocked.</>}</p>
       <div className="mt-2.5 h-[5px] overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Progress to free shipping">
         <div className="h-full origin-left rounded-full bg-pink transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${pct / 100})` }} />
