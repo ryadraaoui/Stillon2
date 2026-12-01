@@ -1,0 +1,30 @@
+// Demo shop (previews without Shopify): build with NEXT_PUBLIC_DEMO_SHOP=true and no SHOPIFY_* vars. node demo.mjs <base>
+import { chromium } from "playwright";
+const base = process.argv[2]; const b = await chromium.launch(); const res = []; const errs = [];
+const ok = (n, c, x = "") => res.push(`${c ? "PASS" : "FAIL"}  ${n}${x ? "  — " + x : ""}`);
+const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on("pageerror", (e) => errs.push(e.message));
+await p.goto(base + "/products/energy-strips", { waitUntil: "load" }); await p.waitForTimeout(800);
+ok("product page: bundle cards and pre-order button", await p.locator('[data-testid="pdp-offers"] [role="radio"]').count() === 2 && await p.locator('[data-testid="pdp-add"]').isVisible());
+ok("product page: sample reviews labelled as samples", /sample reviews/i.test(await p.locator('[data-testid="rating-row"]').innerText()) && /preview only/i.test(await p.locator('[data-testid="reviews"]').innerText()));
+await p.locator('[data-testid="pdp-offers"] [role="radio"]').first().click();
+await p.locator('button[aria-label="More"]').click();
+ok("quantity 2 × 1 box shows $78 on the button", /\$78/.test(await p.locator('[data-testid="pdp-add"]').innerText()), await p.locator('[data-testid="pdp-add"]').innerText());
+await p.locator('[data-testid="pdp-add"]').click(); await p.waitForSelector('[data-testid="bag-line"]', { timeout: 5000 }).catch(() => null); await p.waitForTimeout(400);
+const bag = p.locator('[data-testid="bag"]');
+ok("cart opens with 1 box × 2, subtotal $78", await bag.isVisible() && await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$78", await bag.locator('[data-testid="bag-subtotal"]').innerText().catch(() => "none"));
+await bag.locator('button[aria-label="Increase quantity"]').click(); await p.waitForTimeout(400);
+ok("cart quantity + → $117", await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$117");
+await bag.locator('button[aria-label="Decrease quantity"]').click(); await bag.locator('button[aria-label="Decrease quantity"]').click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(500);
+const up = bag.locator('[data-testid="upsell"]');
+ok("Make it two offered on a single 1-box line", await up.count() === 1, await up.innerText().catch(() => "none"));
+if (await up.count()) { await up.locator("button").click(); await p.waitForTimeout(400); }
+ok("switch to 2 boxes → $69", await bag.locator('[data-testid="bag-subtotal"]').innerText() === "$69");
+await p.reload({ waitUntil: "load" }); await p.waitForTimeout(800);
+ok("cart survives a reload", /1/.test(await p.locator('[data-testid="bag-button"]').innerText()));
+await p.locator('[data-testid="bag-button"]').click(); await p.waitForTimeout(400);
+ok("cart says no payment is taken", /no payment/i.test(await bag.innerText()));
+await bag.locator('[data-testid="bag-checkout"]').click(); await p.waitForURL("**/checkout/demo", { timeout: 5000 }).catch(() => null);
+ok("checkout goes to the demo checkout with the cart", p.url().endsWith("/checkout/demo") && /\$69/.test(await p.locator('[data-testid="demo-summary"]').innerText().catch(() => "")));
+await p.goto(base + "/", { waitUntil: "load" }); await p.waitForTimeout(600);
+ok("homepage shop block works in demo", await p.locator('[data-testid="buy-preorder"]').count() === 1);
+console.log(res.join("\n")); console.log("FAILED:", res.filter((r) => r.startsWith("FAIL")).length, "/", res.length); console.log("PAGE ERRORS:", errs.length ? errs.slice(0, 3) : "none"); await b.close();

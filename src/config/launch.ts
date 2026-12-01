@@ -15,8 +15,16 @@ import type { Commerce } from "@/lib/commerce";
 export type LaunchState = "waitlist" | "preorder" | "available" | "sold_out";
 const ASKED = (process.env.NEXT_PUBLIC_LAUNCH_STATE ?? "preorder").trim().toLowerCase();
 
+/**
+ * Demo shop: on Vercel preview deployments (or with NEXT_PUBLIC_DEMO_SHOP=true) and no Shopify connected, the product
+ * page and cart work with a cart kept in this browser, so the buying flow can be designed and tried before the store is
+ * live. Prices are the preview prices in config/offers.ts, and checkout is a demo screen that takes no payment.
+ * Never on production: NEXT_PUBLIC_VERCEL_ENV is "production" there.
+ */
+export const DEMO_SHOP = process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" && (process.env.NEXT_PUBLIC_DEMO_SHOP === "true" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview");
+
 export function launchState(commerce: Commerce): LaunchState {
-  if (commerce.mode !== "shopify") return "waitlist";
+  if (commerce.mode !== "shopify") return DEMO_SHOP ? "preorder" : "waitlist";
   if (commerce.soldOut || ASKED === "sold_out") return "sold_out";
   if (ASKED === "waitlist") return "waitlist";
   return ASKED === "available" ? "available" : "preorder";

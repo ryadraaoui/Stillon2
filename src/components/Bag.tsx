@@ -2,8 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { money, type Interval, type OfferId, type PurchaseType } from "@/config/offers";
-import { launchState, SHIPS } from "@/config/launch";
+import { money, offerConfig, type Interval, type OfferId, type PurchaseType } from "@/config/offers";
+import { DEMO_SHOP, launchState, SHIPS } from "@/config/launch";
 import { track } from "@/lib/track";
 import { readAttribution } from "@/lib/attribution";
 import { useCart } from "./Cart";
@@ -17,7 +17,7 @@ import boxShot from "@/assets/product/box-3q.webp";
  */
 type CartLine = { id: string; offer: OfferId | null; quantity: number; unit: number; total: number };
 type ShopCart = { id: string; checkoutUrl: string; totalQuantity: number; subtotal: number; currency: string; lines: CartLine[] };
-type AddInput = { offer: OfferId; type?: PurchaseType; interval?: Interval | null };
+type AddInput = { offer: OfferId; quantity?: number; type?: PurchaseType; interval?: Interval | null };
 type Ctx = { cart: ShopCart | null; count: number; isOpen: boolean; busy: boolean; error: string | null; open: () => void; close: () => void; add: (l: AddInput) => Promise<void> };
 const BagCtx = createContext<Ctx | null>(null);
 export const useBag = () => {
@@ -42,16 +42,71 @@ const writeId = (id: string | null) => {
   } catch {}
 };
 
-async function call(body: Record<string, unknown>): Promise<ShopCart | null> {
+async function callShop(body: Record<string, unknown>): Promise<ShopCart | null> {
   const res = await fetch("/api/shopify/cart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error ?? "We couldn't update your cart. Please try again.");
   return data.cart ?? null;
 }
 
+/**
+ * Demo cart (previews without Shopify, see DEMO_SHOP): the same cart shape, kept in this browser and priced from
+ * config/offers.ts, so the drawer, quantities, upsell and persistence behave as they will with Shopify.
+ */
+const DEMO_KEY = "stillon.demo.cart";
+const readDemo = (): ShopCart | null => {
+  try {
+    const c = JSON.parse(localStorage.getItem(DEMO_KEY) ?? "null");
+    return c && Array.isArray(c.lines) ? c : null;
+  } catch {
+    return null;
+  }
+};
+function priceDemo(lines: CartLine[]): ShopCart {
+  const priced = lines
+    .map((l) => {
+      const o = offerConfig.offers.find((x) => x.id === l.offer);
+      return o ? { ...l, unit: o.oneTimePrice, total: o.oneTimePrice * l.quantity } : null;
+    })
+    .filter((l): l is CartLine => !!l && l.quantity > 0);
+  return {
+    id: "demo",
+    checkoutUrl: "/checkout/demo",
+    totalQuantity: priced.reduce((n, l) => n + l.quantity, 0),
+    subtotal: priced.reduce((n, l) => n + l.total, 0),
+    currency: offerConfig.currency,
+    lines: priced,
+  };
+}
+async function demoCall(body: Record<string, unknown>): Promise<ShopCart | null> {
+  await new Promise((r) => setTimeout(r, 120)); // feels like a network round trip, so busy states show
+  let lines = [...(readDemo()?.lines ?? [])];
+  const offer = body.offer as OfferId | undefined;
+  if (body.action === "add" && offer) {
+    const q = Math.max(1, Math.min(MAX, Number(body.quantity) || 1));
+    const at = lines.findIndex((l) => l.offer === offer);
+    if (at >= 0) lines[at] = { ...lines[at], quantity: Math.min(MAX, lines[at].quantity + q) };
+    else lines.push({ id: `demo-${offer}`, offer, quantity: q, unit: 0, total: 0 });
+  } else if (body.action === "update") {
+    lines = lines.map((l) => (l.id === body.lineId ? { ...l, quantity: Math.max(0, Math.min(MAX, Number(body.quantity))) } : l));
+  } else if (body.action === "remove") {
+    lines = lines.filter((l) => l.id !== body.lineId);
+  } else if (body.action === "swap" && offer) {
+    lines = lines.filter((l) => l.id !== body.lineId && l.offer !== offer);
+    lines.push({ id: `demo-${offer}`, offer, quantity: 1, unit: 0, total: 0 });
+  }
+  const cart = priceDemo(lines);
+  try {
+    localStorage.setItem(DEMO_KEY, JSON.stringify(cart));
+  } catch {}
+  return cart;
+}
+
 export function BagProvider({ children }: { children: React.ReactNode }) {
   const { commerce } = useCart();
   const shop = commerce.mode === "shopify" ? commerce : null;
+  const demo = !shop && DEMO_SHOP;
+  const send = demo ? demoCall : callShop;
   const [cart, setCart] = useState<ShopCart | null>(null);
   const [isOpen, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -60,7 +115,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 
   const apply = useCallback((c: ShopCart | null) => {
     setCart(c && c.lines.length ? c : c ? { ...c, lines: [] } : null);
-    writeId(c?.id ?? null);
+    if (c?.id !== "demo") writeId(c?.id ?? null);
   }, []);
 
   /** Runs cart changes strictly one after another, with one busy flag for the whole drawer. */
@@ -85,6 +140,11 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 
   // load the saved cart (and again when the page comes back from Shopify's checkout via the back button)
   useEffect(() => {
+    if (demo) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore the browser-kept demo cart once
+      apply(readDemo());
+      return;
+    }
     if (!shop) return;
     const load = () => {
       const id = readId();
@@ -98,7 +158,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     const onShow = (e: PageTransitionEvent) => e.persisted && load();
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
-  }, [shop, apply]);
+  }, [shop, demo, apply]);
 
   const value = useMemo<Ctx>(
     () => ({
@@ -112,18 +172,18 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
         track("cart_open", { items: cart?.totalQuantity ?? 0 });
       },
       close: () => setOpen(false),
-      add: async ({ offer }) => {
+      add: async ({ offer, quantity = 1 }) => {
         setOpen(true);
-        await run(() => call({ action: "add", cartId: cart?.id ?? readId(), offer, quantity: 1, attribution: readAttribution() }));
+        await run(() => send({ action: "add", cartId: cart?.id ?? readId(), offer, quantity, attribution: readAttribution() }));
       },
     }),
-    [cart, isOpen, busy, error, run],
+    [cart, isOpen, busy, error, run, send],
   );
 
   return (
     <BagCtx.Provider value={value}>
       {children}
-      {shop && <CartDrawer run={run} />}
+      {(shop || demo) && <CartDrawer run={run} />}
     </BagCtx.Provider>
   );
 }
@@ -131,10 +191,12 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Promise<unknown> }) {
   const { commerce } = useCart();
   const shop = commerce.mode === "shopify" ? commerce : null;
+  const demo = !shop && DEMO_SHOP;
+  const call = demo ? demoCall : callShop;
   const state = launchState(commerce);
   const { cart, isOpen, close, busy, error } = useBag();
   const panel = useRef<HTMLDivElement>(null);
-  const offers = shop?.offers ?? [];
+  const offers = shop?.offers ?? (demo ? offerConfig.offers : []);
   const m = (n: number) => money(n, cart?.currency ?? shop?.currency ?? "USD");
   const lines = cart?.lines ?? [];
   const offerOf = (id: OfferId | null) => offers.find((o) => o.id === id);
@@ -313,7 +375,7 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
                 </a>
               )}
               <div className="mt-3 flex items-center justify-between text-[12px] text-grey">
-                <span>Secure payment on Shopify.</span>
+                <span>{demo ? "Demo cart. No payment is taken." : "Secure payment on Shopify."}</span>
                 <button type="button" onClick={close} className="link-u font-bold text-ink">
                   Continue shopping
                 </button>

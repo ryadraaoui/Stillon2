@@ -8,7 +8,8 @@ import { track } from "@/lib/track";
 import { captureAttribution } from "@/lib/attribution";
 import { useBag } from "./Bag";
 import { WaitlistForm } from "./WaitlistForm";
-import { BUY_LABEL, OfferPicker, PreorderNote, SHIPS, savingFor, useShop } from "./Preorder";
+import { BUY_LABEL, PreorderNote, SHIPS, savingFor, useShop } from "./Preorder";
+import { RatingRow, Reviews } from "./Reviews";
 import box3q from "@/assets/product/box-3q.webp";
 import boxOpen from "@/assets/product/box-open-3q.webp";
 import sachet from "@/assets/product/sachet.webp";
@@ -16,6 +17,9 @@ import boxBack from "@/assets/product/box-back.webp";
 import hand from "@/assets/bw-strip-hand.webp";
 
 /** Gallery, product first. Every image is a founder render or campaign photograph; nothing is drawn. */
+/** Quick facts under the title, from the label. */
+const FACTS = ["40 mg caffeine", "40 mg L-theanine", "0 g sugar", "No water", "Mint", "30 strips / box"];
+
 const SHOTS: { src: StaticImageData; alt: string; fit: string }[] = [
   { src: box3q, alt: "The Still ON. N°01 box, closed: ivory sleeve, pink drawer edge, F— the ordinary.", fit: "object-contain p-[12%]" },
   { src: boxOpen, alt: "The box with its pink drawer slid open, sachets inside. Printed on the drawer: The day isn’t done.", fit: "object-contain p-[7%]" },
@@ -35,6 +39,7 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
   const offer = offers.find((o) => o.id === pick) ?? offers[0];
   const save = savingFor(offer, offers);
   const [shot, setShot] = useState(0);
+  const [qty, setQty] = useState(1);
   const track$ = useRef<HTMLDivElement>(null);
   const buyRef = useRef<HTMLDivElement>(null);
   const [sticky, setSticky] = useState(false);
@@ -80,7 +85,7 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
 
   const add = () => {
     track("add_to_bag", { offer: offer.id, purchase_type: "one-time", source: "pdp" });
-    bag.add({ offer: offer.id });
+    bag.add({ offer: offer.id, quantity: qty });
   };
 
   const perStrip = offer.oneTimePrice / offer.strips;
@@ -154,28 +159,83 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
           <p className="eyebrow text-grey">Still ON. / {PRODUCT.number}</p>
           <h1 className="display display-italic mt-3 text-[15vw] md:text-[5.4vw]">Energy strips<span className="text-pink">.</span></h1>
           <p className="mt-3 text-[18px] font-bold">Caffeine, without the can.</p>
-          <p className="mt-2 text-[12px] font-bold tracking-[0.1em] uppercase" data-testid="pdp-spec">{SPEC_LINE}</p>
-          <p className="mt-1 text-[12px] font-bold tracking-[0.1em] text-grey uppercase">{QTY_LINE}</p>
+          <RatingRow />
+          <p className="sr-only" data-testid="pdp-spec">{SPEC_LINE}. {QTY_LINE}.</p>
+          <ul className="mt-4 flex flex-wrap gap-2" aria-hidden="true">
+            {FACTS.map((f) => (
+              <li key={f} className="rounded-full border border-ink/20 bg-white px-3 py-1.5 text-[11px] font-bold tracking-[0.08em] uppercase">
+                {f}
+              </li>
+            ))}
+          </ul>
 
           <div ref={buyRef} id="buy" className="mt-7 scroll-mt-28">
             {buyable ? (
               <>
-                <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span className="text-[38px] leading-none font-black tabular-nums" data-testid="pdp-price">
-                    {money(offer.oneTimePrice, currency)}
+                    {money(offer.oneTimePrice * qty, currency)}
                   </span>
+                  <span className="text-[14px] text-grey tabular-nums">({money(offer.oneTimePrice / offer.strips, currency)} / strip)</span>
                   {save > 0 && (
-                    <span className="text-[14px] font-bold text-pinkdeep" data-testid="pdp-save">
-                      Save {money(save, currency)} vs {offer.boxes} single boxes
+                    <span className="rounded-full bg-pink px-3 py-1 text-[12px] font-bold text-white" data-testid="pdp-save">
+                      Save {money(save * qty, currency)} vs {offer.boxes * qty} single boxes
                     </span>
                   )}
                 </p>
-                <div className="mt-5" data-testid="pdp-offers">
-                  <OfferPicker offers={offers} currency={currency} pick={offer.id} onPick={setPick} source="pdp" />
+                <p className="mt-6 mb-3 text-[12px] font-bold tracking-[0.1em] uppercase">Choose your bundle</p>
+                <div role="radiogroup" aria-label="Choose a bundle" className="grid grid-cols-2 gap-3" data-testid="pdp-offers">
+                  {offers.map((o) => {
+                    const on = o.id === offer.id;
+                    const sv = savingFor(o, offers);
+                    return (
+                      <button
+                        key={o.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => {
+                          setPick(o.id);
+                          track("offer_select", { offer: o.id, source: "pdp" });
+                        }}
+                        className={`relative flex flex-col items-center bg-white px-3 pt-5 pb-4 text-center transition-shadow duration-200 ${on ? "shadow-[inset_0_0_0_2px_var(--color-ink)]" : "shadow-[inset_0_0_0_1px_rgba(17,17,17,0.15)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}
+                      >
+                        {sv > 0 && <span className="absolute -top-2.5 rounded-full bg-pink px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-white uppercase">Save {money(sv, currency)}</span>}
+                        <span className="relative flex h-[84px] w-full items-end justify-center">
+                          {Array.from({ length: Math.min(o.boxes, 3) }).map((_, i, arr) => (
+                            <span key={i} className="relative -mx-2 h-[78px] w-[56px]" style={{ zIndex: arr.length - i, transform: arr.length > 1 ? `translateY(${i * -4}px)` : undefined }}>
+                              <Image src={box3q} alt="" fill sizes="56px" className="object-contain drop-shadow-[0_8px_10px_rgba(17,17,17,0.2)]" />
+                            </span>
+                          ))}
+                        </span>
+                        <span className="mt-3 text-[16px] font-black uppercase">
+                          {o.boxes} {o.boxes === 1 ? "box" : "boxes"}
+                        </span>
+                        <span className="text-[12px] text-grey">{o.strips} strips</span>
+                        <span className="mt-2 text-[18px] font-black tabular-nums" data-price={o.id}>
+                          {money(o.oneTimePrice, currency)}
+                        </span>
+                        <span className="text-[11px] text-grey tabular-nums">{money(o.oneTimePrice / o.strips, currency)} / strip</span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <button type="button" onClick={add} disabled={bag.busy} className="btn btn-pink mt-5 min-h-[60px] w-full text-[15px]" data-testid="pdp-add">
-                  {BUY_LABEL[state]} <span aria-hidden="true">·</span> {money(offer.oneTimePrice, currency)}
-                </button>
+                <div className="mt-5 flex gap-3">
+                  <div className="flex h-[60px] flex-none items-center border border-ink/20 bg-white" data-testid="pdp-qty">
+                    <button type="button" className="grid h-full w-11 place-items-center text-[20px] disabled:opacity-30" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Fewer">
+                      −
+                    </button>
+                    <output className="w-6 text-center font-black tabular-nums" aria-label="Quantity">
+                      {qty}
+                    </output>
+                    <button type="button" className="grid h-full w-11 place-items-center text-[20px] disabled:opacity-30" onClick={() => setQty((q) => Math.min(5, q + 1))} disabled={qty >= 5} aria-label="More">
+                      +
+                    </button>
+                  </div>
+                  <button type="button" onClick={add} disabled={bag.busy} className="btn btn-pink min-h-[60px] flex-1 text-[15px]" data-testid="pdp-add">
+                    {BUY_LABEL[state]} <span aria-hidden="true">·</span> {money(offer.oneTimePrice * qty, currency)}
+                  </button>
+                </div>
                 {state === "preorder" ? <PreorderNote className="mt-3" /> : <p className="mt-3 text-[13px] text-grey">Shipping and taxes at checkout. Secure checkout by Shopify.</p>}
               </>
             ) : (
@@ -202,10 +262,12 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
         </div>
       </section>
 
+      <Reviews />
+
       {buyable && (
         <div className={`wl-sticky md:hidden ${sticky ? "is-on" : ""}`} aria-hidden={!sticky} inert={!sticky}>
           <button type="button" onClick={add} disabled={bag.busy} className="btn btn-pink w-full">
-            {BUY_LABEL[state]} · {money(offer.oneTimePrice, currency)}
+            {BUY_LABEL[state]} · {money(offer.oneTimePrice * qty, currency)}
           </button>
         </div>
       )}
