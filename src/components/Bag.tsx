@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { money, offerConfig, type Interval, type OfferId, type PurchaseType } from "@/config/offers";
+import { FREE_SHIPPING_US, money, offerConfig, PROPOSED_FREE_SHIPPING_US, type Interval, type OfferId, type PurchaseType } from "@/config/offers";
 import { DEMO_SHOP, launchState, SHIPS } from "@/config/launch";
 import { track } from "@/lib/track";
 import { readAttribution } from "@/lib/attribution";
@@ -207,6 +207,32 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
   const single = one && two && !lines.some((l) => l.offer === two.id) ? lines.find((l) => l.offer === one.id && l.quantity === 1) : undefined;
   const upsell = single && one && two && two.oneTimePrice < one.oneTimePrice * 2 ? { line: single, extra: two.oneTimePrice - single.unit, save: one.oneTimePrice * 2 - two.oneTimePrice, to: two.id } : null;
 
+  // Free U.S. shipping: only a threshold Shopify really applies (env), or the proposed one on demo previews, labelled so.
+  const currency = cart?.currency ?? shop?.currency ?? "USD";
+  const threshold = currency === "USD" ? (FREE_SHIPPING_US ?? (demo ? PROPOSED_FREE_SHIPPING_US : null)) : null;
+  const proposed = !FREE_SHIPPING_US && demo;
+  const subtotal = cart?.subtotal ?? 0;
+  // the real saving in the cart: each multi-box bundle vs the same number of single boxes
+  const saved = one ? lines.reduce((n, l) => { const o = offerOf(l.offer); return o && o.boxes > 1 ? n + Math.max(0, one.oneTimePrice * o.boxes - l.unit) * l.quantity : n; }, 0) : 0;
+  const upsellShips = !!(upsell && threshold && subtotal < threshold && subtotal + upsell.extra >= threshold);
+
+  // one view event per opening, so the dashboard can compare shown vs accepted
+  const seen = useRef({ ship: false, up: false });
+  useEffect(() => {
+    if (!isOpen) {
+      seen.current = { ship: false, up: false };
+      return;
+    }
+    if (threshold && lines.length && !seen.current.ship) {
+      seen.current.ship = true;
+      track("shipping_progress_view", { subtotal, threshold, proposed });
+    }
+    if (upsell && !seen.current.up) {
+      seen.current.up = true;
+      track("upsell_view", { to: upsell.to });
+    }
+  }, [isOpen, threshold, lines.length, subtotal, proposed, upsell]);
+
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.activeElement as HTMLElement | null;
@@ -261,6 +287,8 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
             ×
           </button>
         </div>
+
+        {threshold && lines.length > 0 ? <ShippingProgress subtotal={subtotal} threshold={threshold} proposed={proposed} m={m} /> : null}
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-start justify-center gap-6 px-6 pb-16">
@@ -334,11 +362,11 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
                     <div>
                       <p className="text-[15px] font-black uppercase">Make it two.</p>
                       <p className="mt-1 text-[13px] text-grey">
-                        2 boxes for {m(upsell.extra)} more. You save {m(upsell.save)} vs two single boxes.
+                        Add a second box for {m(upsell.extra)} more. Save {m(upsell.save)} vs two single boxes.{upsellShips ? (proposed ? " Reaches the proposed free U.S. shipping level." : " Qualifies for free U.S. shipping.") : ""}
                       </p>
                     </div>
-                    <button type="button" className="btn btn-line btn-compact flex-none" disabled={busy} onClick={() => (track("upsell_accept", { to: upsell.to }), run(() => call({ action: "swap", cartId: cart!.id, lineId: upsell.line.id, offer: upsell.to })))}>
-                      Switch
+                    <button type="button" className="btn btn-pink btn-compact flex-none" disabled={busy} onClick={() => (track("upsell_accept", { to: upsell.to }), run(() => call({ action: "swap", cartId: cart!.id, lineId: upsell.line.id, offer: upsell.to })))}>
+                      Upgrade to 2 boxes
                     </button>
                   </div>
                 </li>
@@ -346,6 +374,12 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
             </ul>
 
             <div className="border-t border-ink/12 px-6 pt-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+              {saved > 0 && (
+                <p className="mb-2 flex items-baseline justify-between text-[13px] font-bold text-pinkdeep" data-testid="bag-saved">
+                  <span>Bundle saving</span>
+                  <span className="tabular-nums">−{m(saved)}</span>
+                </p>
+              )}
               <div className="flex items-baseline justify-between">
                 <span className="text-[12px] font-bold tracking-[0.12em] uppercase">Subtotal</span>
                 <span className="text-[28px] leading-none font-black tracking-[-0.03em] tabular-nums" data-testid="bag-subtotal">
@@ -384,6 +418,24 @@ function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Prom
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Progress to free U.S. shipping. Pink fill animates in ~300 ms (none with reduced motion). The promise is always
+ * qualified "U.S." and, on previews, marked as a proposal, because Shopify's checkout decides the real shipping cost.
+ */
+function ShippingProgress({ subtotal, threshold, proposed, m }: { subtotal: number; threshold: number; proposed: boolean; m: (n: number) => string }) {
+  const left = Math.max(0, threshold - subtotal);
+  const pct = Math.min(100, (subtotal / threshold) * 100);
+  return (
+    <div className="border-b border-ink/12 px-6 py-4" data-testid="ship-progress" aria-live="polite">
+      <p className="text-[12px] font-bold tracking-[0.08em] uppercase">{left > 0 ? <>You’re {m(left)} away from free U.S. shipping.</> : <>Free U.S. shipping unlocked.</>}</p>
+      <div className="mt-2.5 h-[5px] overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Progress to free shipping">
+        <div className="h-full origin-left rounded-full bg-pink transition-transform duration-300 ease-out motion-reduce:transition-none" style={{ transform: `scaleX(${pct / 100})` }} />
+      </div>
+      <p className="mt-2 text-[11px] text-grey">{proposed ? `Proposed: free shipping on U.S. orders from ${m(threshold)}. Not active yet.` : `On eligible U.S. orders from ${m(threshold)}. Final shipping is shown at checkout.`}</p>
     </div>
   );
 }

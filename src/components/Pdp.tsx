@@ -15,16 +15,16 @@ import boxOpen from "@/assets/product/box-open-3q.webp";
 import sachet from "@/assets/product/sachet.webp";
 import boxBack from "@/assets/product/box-back.webp";
 import hand from "@/assets/bw-strip-hand.webp";
+import shades from "@/assets/bw-shades.webp";
 
 /** Gallery, product first. Every image is a founder render or campaign photograph; nothing is drawn. */
-/** Quick facts under the title, from the label. */
-const FACTS = ["40 mg caffeine", "40 mg L-theanine", "0 g sugar", "No water", "Mint", "30 strips / box"];
 
 const SHOTS: { src: StaticImageData; alt: string; fit: string }[] = [
   { src: box3q, alt: "The Still ON. N°01 box, closed: ivory sleeve, pink drawer edge, F— the ordinary.", fit: "object-contain p-[12%]" },
   { src: boxOpen, alt: "The box with its pink drawer slid open, sachets inside. Printed on the drawer: The day isn’t done.", fit: "object-contain p-[7%]" },
   { src: sachet, alt: "One sachet: Still ON. energy strip, peel to open, 40 mg caffeine. Not done yet.", fit: "object-contain p-[12%]" },
   { src: hand, alt: "Black-and-white: a hand with one pink nail holds a single strip.", fit: "object-cover" },
+  { src: shades, alt: "Black-and-white, direct flash: a woman in sport sunglasses places a strip on her tongue.", fit: "object-cover" },
   { src: boxBack, alt: "The back of the box: Supplement Facts, caffeine 40 mg, L-theanine 40 mg, vitamin B12 2.4 mcg, and the warnings.", fit: "object-contain p-[6%]" },
 ];
 
@@ -75,11 +75,15 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
     const t = track$.current;
     if (!t) return;
     const i = Math.round(t.scrollLeft / t.clientWidth);
-    if (i !== shot) setShot(i);
+    if (i !== shot) {
+      setShot(i);
+      track("gallery_select", { index: i, via: "swipe" });
+    }
   };
   const go = (i: number) => {
     const t = track$.current;
     setShot(i);
+    track("gallery_select", { index: i, via: "thumb" });
     t?.scrollTo({ left: i * t.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
@@ -88,32 +92,27 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
     bag.add({ offer: offer.id, quantity: qty });
   };
 
-  const perStrip = offer.oneTimePrice / offer.strips;
-  const details: [string, React.ReactNode][] = [
-    [
-      "Why a strip?",
-      <span key="w">
-        No can, no cup, no water: one strip goes on your tongue and dissolves, so there is nothing to carry or finish. Each one is sealed in its own sachet, smaller than a card, with 0 g sugar and the exact amount printed on it.
-        {buyable ? ` ${offer.boxes} ${offer.boxes === 1 ? "box" : "boxes"} is ${offer.strips} strips, ${money(perStrip, currency)} a strip.` : ""}
-      </span>,
-    ],
-    [
-      "What’s inside",
-      <span key="i" data-testid="usage">
-        Per strip: caffeine {caf.amount} {caf.unit} · L-theanine {the.amount} {the.unit} · vitamin B12 {b12.amount} {b12.unit} (100% DV, as methylcobalamin). No sugar. Other ingredients: {INGREDIENTS_OTHER} {PRODUCT.count} strips per box, each sealed in its own sachet. Box {PRODUCT.box.w} × {PRODUCT.box.h} × {PRODUCT.box.d} mm.
-      </span>,
-    ],
-    ["How to use", DIRECTIONS.join(" ")],
-    ["Shipping & pre-order", state === "preorder" ? (SHIPS ? `Pre-orders ship ${SHIPS}. We email you when yours leaves. If it’s delayed, you can cancel for a full refund. Shipping cost is calculated at checkout.` : "We email your ship date as soon as the first stock lands. If your pre-order is delayed, you can cancel for a full refund. Shipping cost is calculated at checkout.") : "Shipping cost and timing are shown at checkout before you pay."],
-    [
-      "Caffeine & safety",
-      <span key="s">
-        {WARNING}{" "}
-        <Link href="/faq" className="link-u font-bold text-ink">
-          All questions
-        </Link>
-      </span>,
-    ],
+  const one = offers.find((o) => o.boxes === 1);
+  const shipText =
+    state === "preorder"
+      ? SHIPS
+        ? `Pre-orders ship ${SHIPS}. We email you when yours leaves. If it’s delayed, you can cancel for a full refund.`
+        : "Pre-orders ship as soon as the first stock lands, and we email you the date. If your pre-order is delayed, you can cancel for a full refund."
+      : state === "available"
+        ? "Orders ship from our first stock. Shipping cost and timing are shown at checkout before you pay."
+        : "N°01 isn’t on sale yet. Join the list and you’ll get the ship date and price before anyone else.";
+  const priceText = buyable
+    ? offers.map((o) => `${o.boxes} ${o.boxes === 1 ? "box" : "boxes"} (${o.strips} strips) is ${money(o.oneTimePrice, currency)}, ${money(o.oneTimePrice / o.strips, currency)} a strip`).join("; ") + "."
+    : "The price is announced to the list first, before pre-orders open.";
+  // Objections, answered with label facts only. Shown below the buy box, open to read, not hidden in a drawer.
+  const faq: [string, React.ReactNode][] = [
+    ["Why not just coffee?", "Keep your coffee. A strip is for the moments a cup doesn’t fit: the commute, the gym floor, the second shift, the library. No cup, no can, no water, nothing to finish or throw away."],
+    ["How do you use it?", DIRECTIONS.join(" ")],
+    ["What’s inside?", `${caf.amount} ${caf.unit} caffeine, ${the.amount} ${the.unit} L-theanine and ${b12.amount} ${b12.unit} vitamin B12 per strip. 0 g sugar. Other ingredients: ${INGREDIENTS_OTHER}`],
+    ["What does it taste like?", "Mint. It dissolves on your tongue in a few moments."],
+    ["How many do I get?", `${PRODUCT.count} individually wrapped strips per box, each sealed in its own sachet. Two boxes is ${PRODUCT.count * 2}.`],
+    ["Why does it cost this much?", <span key="c">Every strip is sealed in its own sachet, so it rides in a pocket and stays protected until you peel it. {priceText}{one && buyable ? " The two-box bundle brings the price per strip down." : ""}</span>],
+    ["When will it ship?", shipText],
   ];
 
   return (
@@ -161,12 +160,12 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
           <p className="mt-3 text-[18px] font-bold">Caffeine, without the can.</p>
           <RatingRow />
           <p className="sr-only" data-testid="pdp-spec">{SPEC_LINE}. {QTY_LINE}.</p>
-          <ul className="mt-4 flex flex-wrap gap-2" aria-hidden="true">
-            {FACTS.map((f) => (
-              <li key={f} className="rounded-full border border-ink/20 bg-white px-3 py-1.5 text-[11px] font-bold tracking-[0.08em] uppercase">
-                {f}
-              </li>
-            ))}
+          <ul className="mt-5 space-y-1.5 text-[13px] font-bold tracking-[0.06em] uppercase" data-testid="pdp-benefits">
+            <li>
+              {caf.amount} {caf.unit} caffeine <span className="text-pink">·</span> {the.amount} {the.unit} L-theanine <span className="text-pink">·</span> Mint
+            </li>
+            <li>{PRODUCT.count} individually wrapped strips.</li>
+            <li className="text-grey">No water · No sugar · Pocket-sized.</li>
           </ul>
 
           <div ref={buyRef} id="buy" className="mt-7 scroll-mt-28">
@@ -208,7 +207,8 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
                             </span>
                           ))}
                         </span>
-                        <span className="mt-3 text-[16px] font-black uppercase">
+                        <span className="mt-3 text-[11px] font-bold tracking-[0.12em] text-grey uppercase">{o.name.replace(/\.$/, "")}</span>
+                        <span className="text-[16px] font-black uppercase">
                           {o.boxes} {o.boxes === 1 ? "box" : "boxes"}
                         </span>
                         <span className="text-[12px] text-grey">{o.strips} strips</span>
@@ -237,6 +237,11 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
                   </button>
                 </div>
                 {state === "preorder" ? <PreorderNote className="mt-3" /> : <p className="mt-3 text-[13px] text-grey">Shipping and taxes at checkout. Secure checkout by Shopify.</p>}
+                <ul className="mt-4 grid grid-cols-3 gap-2 text-center text-[11px] font-bold tracking-[0.06em] uppercase" data-testid="pdp-reassure">
+                  <li className="bg-white px-2 py-2.5">Secure checkout</li>
+                  <li className="bg-white px-2 py-2.5">{state === "preorder" ? "Refund if delayed" : "Amount printed on every sachet"}</li>
+                  <li className="bg-white px-2 py-2.5">No water needed</li>
+                </ul>
               </>
             ) : (
               <div>
@@ -246,16 +251,68 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
             )}
           </div>
 
-          <div className="mt-9 border-t border-ink/15">
-            {details.map(([q, a]) => (
-              <details key={q} className="group border-b border-ink/15">
-                <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between py-4 text-[14px] font-black tracking-[0.04em] uppercase [&::-webkit-details-marker]:hidden">
+          <p className="mt-8 border-t border-ink/15 pt-5 text-[12px] leading-relaxed text-grey">
+            {WARNING}
+          </p>
+        </div>
+      </section>
+
+      {/* Every strip. Accounted for. */}
+      <section className="border-t border-ink/12 bg-white" aria-labelledby="formula-h" data-testid="pdp-formula">
+        <div className="wrap grid gap-8 py-16 md:grid-cols-[1fr_1.4fr] md:gap-14 md:py-24">
+          <div>
+            <p className="eyebrow text-grey">Per strip</p>
+            <h2 id="formula-h" className="display display-italic mt-3 text-[13vw] md:text-[4.6vw]">
+              Every strip. Accounted for<span className="text-pink">.</span>
+            </h2>
+            <p className="mt-5 max-w-[40ch] text-[15px] text-grey" data-testid="usage">
+              Per strip: caffeine {caf.amount} {caf.unit} · L-theanine {the.amount} {the.unit} · vitamin B12 {b12.amount} {b12.unit}. No sugar. The same numbers are printed on the box.
+            </p>
+          </div>
+          <dl className="border-t border-ink">
+            {[
+              ["Caffeine", `${caf.amount} ${caf.unit}`, caf.note],
+              ["L-theanine", `${the.amount} ${the.unit}`, the.note],
+              ["Vitamin B12", `${b12.amount} ${b12.unit}`, b12.note],
+              ["Sugar", "0 g", "No sugar in the strip."],
+              ["Other ingredients", "", INGREDIENTS_OTHER],
+              ["How to use", "", DIRECTIONS.join(" ")],
+              ["Safety", "Max 2 / day", "Do not exceed 2 strips in 24 hours (80 mg caffeine). Full warning on the box and below the buy button."],
+            ].map(([k, v, n]) => (
+              <div key={k} className="grid grid-cols-[1fr_auto] gap-x-4 border-b border-ink/15 py-4">
+                <dt className="text-[14px] font-black tracking-[0.04em] uppercase">{k}</dt>
+                <dd className="text-right text-[14px] font-black tabular-nums">{v}</dd>
+                <dd className="col-span-2 mt-1 max-w-[60ch] text-[14px] text-grey">{n}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* WHY A STRIP? */}
+      <section className="border-t border-ink/12" aria-labelledby="why-strip-h" data-testid="pdp-faq">
+        <div className="wrap grid gap-8 py-16 md:grid-cols-[1fr_1.4fr] md:gap-14 md:py-24">
+          <div>
+            <h2 id="why-strip-h" className="display display-italic text-[13vw] md:text-[4.6vw]">
+              Why a strip<span className="text-pink">?</span>
+            </h2>
+            <p className="mt-5 max-w-[36ch] text-[15px] text-grey">
+              Straight answers before you buy.{" "}
+              <Link href="/faq" className="link-u font-bold text-ink">
+                All questions
+              </Link>
+            </p>
+          </div>
+          <div className="border-t border-ink">
+            {faq.map(([q, a], i) => (
+              <details key={q} className="group border-b border-ink/15" open={i < 2}>
+                <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between py-4 text-[15px] font-black tracking-[0.02em] uppercase [&::-webkit-details-marker]:hidden">
                   {q}
                   <span className="text-xl leading-none font-normal transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
                     +
                   </span>
                 </summary>
-                <p className="max-w-[58ch] pb-5 text-[15px] leading-relaxed text-grey">{a}</p>
+                <p className="max-w-[60ch] pb-5 text-[15px] leading-relaxed text-grey">{a}</p>
               </details>
             ))}
           </div>

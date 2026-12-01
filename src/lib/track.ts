@@ -7,6 +7,9 @@
 export type TrackEvent =
   | "hero_cta_click"
   | "cart_open"
+  | "shipping_progress_view"
+  | "upsell_view"
+  | "gallery_select"
   | "upsell_accept"
   | "product_discovery"
   | "product_reveal_complete"

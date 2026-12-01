@@ -78,7 +78,7 @@ for (const [vn, vp] of [["desktop", D], ["tablet", { width: 820, height: 1180 }]
 // --- PDP gallery
 { const p = await page(D); await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" });
   await p.click('[role="tab"][aria-label="Photo 3"]'); ok("PDP photo thumbnails switch the main photo", await p.locator('[role="tab"][aria-label="Photo 3"]').getAttribute("aria-selected") === "true");
-  ok("PDP: five product photos, product first", await p.locator('[aria-label="Product photos"] img').count() === 5 && /box/i.test(await p.locator('[aria-label="Product photos"] img').first().getAttribute("alt")));
+  ok("PDP: six product photos, product first", await p.locator('[aria-label="Product photos"] img').count() === 6 && /box/i.test(await p.locator('[aria-label="Product photos"] img').first().getAttribute("alt")));
   await p.context().close(); }
 if (mode === "prelaunch") {
   const p = await page(D); await p.goto(base + "/products/energy-strips", { waitUntil: "networkidle" });

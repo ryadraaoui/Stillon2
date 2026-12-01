@@ -1,6 +1,9 @@
 /**
  * The one source of truth for bundles and prices. Homepage and product page both read from here.
  *
+* Proposed prices (founder brief 2026-12-01): 1 box $41, 2 boxes $72, optional 3 boxes $99 (off). Shopify's own
+ * prices replace these whenever the store is connected.
+ *
  * pricingStatus "preview": these are provisional prices for design and market-interest testing only.
  * Nothing here takes payment. When real commerce is connected, replace this file's values with the
  * store's authoritative product and selling-plan data (see docs/OFFERS.md) and set pricingStatus to "live".
@@ -35,9 +38,9 @@ const ON_TAG = process.env.NEXT_PUBLIC_ON_TAG === "true";
 const SUBSCRIPTIONS = process.env.NEXT_PUBLIC_SUBSCRIPTIONS === "true";
 
 const ALL_OFFERS: Offer[] = [
-  { id: "intro", name: "The Intro.", line: "One box to try the format.", boxes: 1, strips: 30, oneTimePrice: 39, subscriptionPrice: null, includesOnTag: false, subscriptionEligible: false, label: "entry" },
-  { id: "everyday", name: "The Everyday.", line: ON_TAG ? "Two boxes and the ON Tag to carry them in." : "Two boxes. A month of afternoons, twice.", boxes: 2, strips: 60, oneTimePrice: 69, subscriptionPrice: 62, includesOnTag: ON_TAG, subscriptionEligible: SUBSCRIPTIONS, label: "recommended" },
-  { id: "stockup", name: "The Stockup.", line: "Three boxes. More on hand, less per strip.", boxes: 3, strips: 90, oneTimePrice: 89, subscriptionPrice: 80, includesOnTag: ON_TAG, subscriptionEligible: SUBSCRIPTIONS, label: "value" },
+  { id: "intro", name: "Try N°01.", line: "One box to try the format.", boxes: 1, strips: 30, oneTimePrice: 41, subscriptionPrice: null, includesOnTag: false, subscriptionEligible: false, label: "entry" },
+  { id: "everyday", name: "Better value.", line: ON_TAG ? "Two boxes and the ON Tag to carry them in." : "Two boxes. A month of afternoons, twice.", boxes: 2, strips: 60, oneTimePrice: 72, subscriptionPrice: 62, includesOnTag: ON_TAG, subscriptionEligible: SUBSCRIPTIONS, label: "recommended" },
+  { id: "stockup", name: "Stock up.", line: "Three boxes. More on hand, less per strip.", boxes: 3, strips: 90, oneTimePrice: 99, subscriptionPrice: 80, includesOnTag: ON_TAG, subscriptionEligible: SUBSCRIPTIONS, label: "value" },
 ];
 
 export const offerConfig = {
@@ -48,6 +51,14 @@ export const offerConfig = {
   offers: ALL_OFFERS.filter((o) => ON_SALE.includes(o.id)),
   subscriptions: SUBSCRIPTIONS,
 };
+/**
+ * Free U.S. shipping threshold, in the checkout currency. PROPOSAL ONLY ($70, founder brief 2026-12-01): it is not set
+ * in Shopify yet, so it stays off on the live site. It is shown only when NEXT_PUBLIC_FREE_SHIPPING_US is set (which
+ * must match the Shopify shipping rate exactly) or on demo previews, where it is labelled as proposed.
+ */
+export const FREE_SHIPPING_US = Number(process.env.NEXT_PUBLIC_FREE_SHIPPING_US) || null;
+export const PROPOSED_FREE_SHIPPING_US = 70;
+
 export type Interval = (typeof offerConfig.intervals)[number];
 
 export const getOffer = (id: string) => offerConfig.offers.find((o) => o.id === id);
