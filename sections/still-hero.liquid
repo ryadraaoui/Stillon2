@@ -1,0 +1,44 @@
+<section class="so so-hero" id="so-hero-{{ section.id }}">
+  <div class="so-hero__photo">
+    {% render 'still-image', image: section.settings.image, fallback: 'still-bw-hero.webp', alt: section.settings.image_alt, sizes: '(min-width: 750px) 58vw, 100vw', eager: true %}
+  </div>
+  {%- if section.settings.show_box -%}
+    <div class="so-hero__box so-rv" aria-hidden="true">
+      {% render 'still-image', image: section.settings.box_image, fallback: 'still-box-3q.webp', alt: '', sizes: '170px', eager: true %}
+    </div>
+  {%- endif -%}
+  <div class="so-wrap so-hero__body">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="so-eyebrow so-rv" style="color: var(--so-ink); --d: 60ms"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--so-pink);margin-right:8px"></span>{{ section.settings.eyebrow }}</p>
+    {%- endif -%}
+    <div class="so-rv" style="--d: 120ms; margin-top: 1.6rem">{% render 'still-heading', text: section.settings.heading, tag: 'h1' %}</div>
+    <div class="so-hero__row so-rv" style="--d: 300ms">
+      {%- if section.settings.text != blank -%}<div class="so-lead" style="max-width: 30ch">{{ section.settings.text }}</div>{%- endif -%}
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem 2.4rem">
+        {%- if section.settings.button_label != blank -%}<a href="{{ section.settings.button_link | default: '#buy' }}" class="so-btn">{{ section.settings.button_label }}</a>{%- endif -%}
+        {%- if section.settings.link_label != blank -%}<a href="{{ section.settings.link_url | default: routes.all_products_collection_url }}" class="so-link">{{ section.settings.link_label }}</a>{%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "STILL ON hero",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Until you pick one, the campaign portrait is shown." },
+    { "type": "text", "id": "image_alt", "label": "Photo description", "default": "Black-and-white close portrait: a woman with a Still ON. strip on her tongue." },
+    { "type": "checkbox", "id": "show_box", "label": "Show the box next to the photo", "default": true },
+    { "type": "image_picker", "id": "box_image", "label": "Box image" },
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "N°01 Energy strips · Mint" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "Caffeine,\nwithout\nthe can." },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>40 mg caffeine + 40 mg L-theanine.<br>No water required.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Get yours" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "text", "id": "link_label", "label": "Second link", "default": "Discover N°01" },
+    { "type": "url", "id": "link_url", "label": "Second link URL" }
+  ],
+  "presets": [{ "name": "STILL ON hero" }]
+}
+{% endschema %}

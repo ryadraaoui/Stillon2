@@ -1,0 +1,286 @@
+{
+  "sections": {
+    "hero": {
+      "type": "still-hero",
+      "settings": {
+        "show_box": true,
+        "eyebrow": "N°01 Energy strips · Mint",
+        "heading": "Caffeine,\nwithout\nthe can.",
+        "text": "<p>40 mg caffeine + 40 mg L-theanine.<br>No water required.</p>",
+        "button_label": "Get yours",
+        "button_link": "",
+        "link_label": "Discover N°01",
+        "link_url": "",
+        "image_alt": "Black-and-white close portrait: a woman with a Still ON. strip on her tongue."
+      }
+    },
+    "moments": {
+      "type": "still-moments",
+      "settings": {
+        "eyebrow": "Sound familiar?",
+        "heading": "The day\nisn’t done.",
+        "text": "<p>More day than coffee break. One strip, already in your pocket.</p>",
+        "image_alt": "Black-and-white: a woman holds one white Still ON. strip between two fingers."
+      },
+      "blocks": {
+        "moment-0": {
+          "type": "moment",
+          "settings": {
+            "time": "3:00 PM",
+            "text": "The meeting after the meeting."
+          }
+        },
+        "moment-1": {
+          "type": "moment",
+          "settings": {
+            "time": "4:30 PM",
+            "text": "Library, hour four."
+          }
+        },
+        "moment-2": {
+          "type": "moment",
+          "settings": {
+            "time": "6:15 PM",
+            "text": "Shift two starts now."
+          }
+        },
+        "moment-3": {
+          "type": "moment",
+          "settings": {
+            "time": "7:00 PM",
+            "text": "Practice, straight from work."
+          }
+        }
+      },
+      "block_order": [
+        "moment-0",
+        "moment-1",
+        "moment-2",
+        "moment-3"
+      ]
+    },
+    "reasons": {
+      "type": "still-reasons",
+      "settings": {
+        "heading": "No can. No cup.\nNo water."
+      },
+      "blocks": {
+        "reason-0": {
+          "type": "reason",
+          "settings": {
+            "title": "No water.",
+            "text": "On the tongue, it dissolves. On the train, the flight, the gym floor."
+          }
+        },
+        "reason-1": {
+          "type": "reason",
+          "settings": {
+            "title": "No sugar.",
+            "text": "0 g sugar per strip. Mint."
+          }
+        },
+        "reason-2": {
+          "type": "reason",
+          "settings": {
+            "title": "40 mg caffeine.",
+            "text": "Plus 40 mg L-theanine. Printed on every sachet."
+          }
+        },
+        "reason-3": {
+          "type": "reason",
+          "settings": {
+            "title": "Pocket-sized.",
+            "text": "Each strip sealed in its own sachet, smaller than a card."
+          }
+        }
+      },
+      "block_order": [
+        "reason-0",
+        "reason-1",
+        "reason-2",
+        "reason-3"
+      ]
+    },
+    "drawer": {
+      "type": "still-drawer",
+      "settings": {
+        "eyebrow": "N°01 · The box",
+        "heading": "40 mg. No guesswork.",
+        "sleeve_alt": "The Still ON. N°01 box: ivory sleeve, F— the ordinary.",
+        "tray_text": "Printed inside the drawer: The day isn’t done.",
+        "caption": "40 mg caffeine · 40 mg L-theanine · 2.4 mcg vitamin B12 · 0 g sugar, printed on every sachet. 30 strips per box."
+      }
+    },
+    "reel": {
+      "type": "still-reel",
+      "settings": {
+        "eyebrow": "Campaign 01",
+        "heading": "Not made\nto stop.",
+        "hint": "Swipe →",
+        "end_text": "Goes where you go. Fits in a pocket.",
+        "button_label": "Get yours",
+        "button_link": ""
+      },
+      "blocks": {
+        "reel-0": {
+          "type": "photo",
+          "settings": {
+            "fallback": "still-bw-cyclist.webp",
+            "alt": "Black-and-white: a cyclist before sunrise.",
+            "number": "01",
+            "caption": "Early start"
+          }
+        },
+        "reel-1": {
+          "type": "card",
+          "settings": {
+            "color": "white",
+            "fallback": "still-sachet.webp",
+            "text": "Small strip.\nBig attitude.",
+            "small": ""
+          }
+        },
+        "reel-2": {
+          "type": "photo",
+          "settings": {
+            "fallback": "still-bw-boxer.webp",
+            "alt": "Black-and-white: a boxer between rounds.",
+            "number": "02",
+            "caption": "One more round"
+          }
+        },
+        "reel-3": {
+          "type": "card",
+          "settings": {
+            "color": "pink",
+            "fallback": "",
+            "text": "The day\nisn’t done.",
+            "small": "Printed inside every drawer"
+          }
+        },
+        "reel-4": {
+          "type": "photo",
+          "settings": {
+            "fallback": "still-bw-runner.webp",
+            "alt": "Black-and-white: a runner mid-stride.",
+            "number": "03",
+            "caption": "Still going"
+          }
+        },
+        "reel-5": {
+          "type": "photo",
+          "settings": {
+            "fallback": "still-bw-shades.webp",
+            "alt": "Black-and-white: sunglasses, a strip on the tongue.",
+            "number": "04",
+            "caption": "On the tongue"
+          }
+        }
+      },
+      "block_order": [
+        "reel-0",
+        "reel-1",
+        "reel-2",
+        "reel-3",
+        "reel-4",
+        "reel-5"
+      ]
+    },
+    "buy": {
+      "type": "still-main-product",
+      "settings": {
+        "product": "",
+        "use_product_media": true,
+        "eyebrow": "Still ON. / N°01",
+        "benefits": "<b>40 mg caffeine + 40 mg L-theanine.</b>\n30 strips per box.\nNo water · No sugar · Mint.",
+        "strips_per_box": 30,
+        "button_label": "Add to cart",
+        "allow_preorder": false,
+        "note": "<p>Taxes and shipping calculated at checkout.</p>",
+        "subline": "Caffeine, without the can."
+      }
+    },
+    "faq": {
+      "type": "still-faq",
+      "settings": {
+        "color": "white",
+        "anchor": "questions",
+        "eyebrow": "",
+        "heading": "Questions.",
+        "open_first": false
+      },
+      "blocks": {
+        "q-0": {
+          "type": "question",
+          "settings": {
+            "question": "What is Still ON.?",
+            "answer": "<p>Caffeine, without the can. A thin white strip that dissolves on your tongue, with 40 mg of caffeine and 40 mg of L-theanine, sealed in its own sachet.</p>"
+          }
+        },
+        "q-1": {
+          "type": "question",
+          "settings": {
+            "question": "Do I need water?",
+            "answer": "<p>No. The directions are to place one strip on your tongue and let it dissolve.</p>"
+          }
+        },
+        "q-2": {
+          "type": "question",
+          "settings": {
+            "question": "What is in one strip?",
+            "answer": "<p>Caffeine 40 mg, L-theanine 40 mg and vitamin B12 2.4 mcg. No sugar. The amounts are printed on the back of every sachet.</p>"
+          }
+        },
+        "q-3": {
+          "type": "question",
+          "settings": {
+            "question": "What does it taste like?",
+            "answer": "<p>Mint. One flavour, N°01.</p>"
+          }
+        },
+        "q-4": {
+          "type": "question",
+          "settings": {
+            "question": "What comes in a box?",
+            "answer": "<p>30 strips, each sealed in its own sachet, in a 64 × 90 × 20.5 mm box.</p>"
+          }
+        },
+        "q-5": {
+          "type": "question",
+          "settings": {
+            "question": "How much caffeine is that?",
+            "answer": "<p>40 mg per strip. Do not exceed 2 strips in 24 hours (80 mg). Not recommended for children, people who are pregnant or nursing, or those sensitive to caffeine.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q-0",
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4",
+        "q-5"
+      ]
+    },
+    "closer": {
+      "type": "still-closer",
+      "settings": {
+        "color": "pink",
+        "heading": "Not done\nyet.",
+        "button_label": "Get yours",
+        "button_link": "",
+        "alt": "Black-and-white portrait, looking past the camera."
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "moments",
+    "reasons",
+    "drawer",
+    "reel",
+    "buy",
+    "faq",
+    "closer"
+  ]
+}

@@ -1,0 +1,42 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-section so-wrap" aria-labelledby="so-h-{{ section.id }}">
+  <div class="so-grid-2" style="align-items: stretch">
+    <div style="display:flex;flex-direction:column;justify-content:space-between;gap:4rem">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+        {% render 'still-heading', text: section.settings.heading, id: hid, class: 'so-moments-h' %}
+      </div>
+      <ul class="so-moments">
+        {%- for block in section.blocks -%}
+          <li class="so-rv" style="--d: {{ forloop.index0 | times: 80 }}ms" {{ block.shopify_attributes }}><time>{{ block.settings.time }}</time><span>{{ block.settings.text }}</span></li>
+        {%- endfor -%}
+      </ul>
+      {%- if section.settings.text != blank -%}<div class="so-lead" style="max-width:36ch;font-size:1.6rem">{{ section.settings.text }}</div>{%- endif -%}
+    </div>
+    <div class="so-img so-rv" style="aspect-ratio: 4 / 5; border-radius: 0">
+      {% render 'still-image', image: section.settings.image, fallback: 'still-bw-strip-hand.webp', alt: section.settings.image_alt, sizes: '(min-width: 750px) 45vw, 100vw' %}
+    </div>
+  </div>
+</section>
+<style>#shopify-section-{{ section.id }} .so-moments-h { font-size: clamp(6.4rem, 7.4vw, 12rem); margin-top: 1.6rem; }</style>
+
+{% schema %}
+{
+  "name": "Moments list + photo",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "Sound familiar?" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "The day\nisn’t done." },
+    { "type": "richtext", "id": "text", "label": "Closing line", "default": "<p>More day than coffee break. One strip, already in your pocket.</p>" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "text", "id": "image_alt", "label": "Photo description", "default": "Black-and-white: a woman holds one white Still ON. strip between two fingers." }
+  ],
+  "blocks": [
+    { "type": "moment", "name": "Moment", "settings": [
+      { "type": "text", "id": "time", "label": "Time", "default": "3:00 PM" },
+      { "type": "text", "id": "text", "label": "Line", "default": "The meeting after the meeting." }
+    ] }
+  ],
+  "presets": [{ "name": "Moments list + photo", "blocks": [{ "type": "moment" }] }]
+}
+{% endschema %}

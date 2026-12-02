@@ -1,0 +1,82 @@
+{%- comment -%}
+  Renders a merchant-picked image, or the theme's bundled default until one is picked.
+  Params: image (image object or blank), fallback (asset file name), alt, sizes, class, eager (true/false)
+{%- endcomment -%}
+{%- liquid
+  assign fw = 1600
+  assign fh = 2000
+  case fallback
+    when 'still-box-3q.webp'
+      assign fw = 715
+      assign fh = 1013
+    when 'still-box-back.webp'
+      assign fw = 980
+      assign fh = 1238
+    when 'still-bw-boxer.webp'
+      assign fw = 1024
+      assign fh = 1280
+    when 'still-bw-closing.webp'
+      assign fw = 602
+      assign fh = 1402
+    when 'still-bw-cyclist.webp'
+      assign fw = 1122
+      assign fh = 1290
+    when 'still-bw-hero.webp'
+      assign fw = 1400
+      assign fh = 1260
+    when 'still-bw-runner.webp'
+      assign fw = 1024
+      assign fh = 1280
+    when 'still-bw-shades.webp'
+      assign fw = 722
+      assign fh = 1402
+    when 'still-bw-strip-hand.webp'
+      assign fw = 1024
+      assign fh = 1280
+    when 'still-drawer-sleeve.webp'
+      assign fw = 612
+      assign fh = 732
+    when 'still-drawer-tray.webp'
+      assign fw = 446
+      assign fh = 710
+    when 'still-pdp-box-open.webp'
+      assign fw = 1400
+      assign fh = 1738
+    when 'still-pdp-lifestyle-cyclist-wide.webp'
+      assign fw = 2200
+      assign fh = 1228
+    when 'still-pdp-lifestyle-cyclist.webp'
+      assign fw = 1400
+      assign fh = 1738
+    when 'still-pdp-packshot.webp'
+      assign fw = 1400
+      assign fh = 1738
+    when 'still-pdp-sachet-hand.webp'
+      assign fw = 1400
+      assign fh = 1738
+    when 'still-pdp-step-on.webp'
+      assign fw = 1400
+      assign fh = 1738
+    when 'still-pdp-step-peel.webp'
+      assign fw = 1400
+      assign fh = 1738
+    when 'still-pdp-step-place.webp'
+      assign fw = 1400
+      assign fh = 1738
+    when 'still-pdp-strip.webp'
+      assign fw = 1400
+      assign fh = 1738
+    when 'still-sachet.webp'
+      assign fw = 615
+      assign fh = 1129
+  endcase
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+-%}
+{%- if image != blank -%}
+  {{ image | image_url: width: 2000 | image_tag: alt: alt, sizes: sizes, class: class, loading: loading, widths: '400, 600, 800, 1000, 1400, 2000' }}
+{%- elsif fallback != blank -%}
+  <img src="{{ fallback | asset_url }}" width="{{ fw }}" height="{{ fh }}" alt="{{ alt | escape }}" class="{{ class }}" loading="{{ loading }}" decoding="async">
+{%- endif -%}

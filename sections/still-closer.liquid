@@ -1,0 +1,27 @@
+<section class="so so-closer so-bg-{{ section.settings.color }}" aria-label="{{ section.settings.heading | strip_newlines | escape }}">
+  <div class="so-closer__text so-wrap">
+    {% render 'still-heading', text: section.settings.heading, tag: 'p' %}
+    {%- if section.settings.button_label != blank -%}<a href="{{ section.settings.button_link | default: '#buy' }}" class="so-btn so-btn--ivory">{{ section.settings.button_label }}</a>{%- endif -%}
+  </div>
+  <div class="so-closer__photo">
+    {% render 'still-image', image: section.settings.image, fallback: 'still-bw-closing.webp', alt: section.settings.alt, sizes: '(min-width: 750px) 43vw, 100vw' %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Closing statement",
+  "tag": "div",
+  "settings": [
+    { "type": "select", "id": "color", "label": "Colour", "default": "pink", "options": [
+      { "value": "pink", "label": "Pink" }, { "value": "ink", "label": "Black" }, { "value": "ivory", "label": "Ivory" }
+    ] },
+    { "type": "textarea", "id": "heading", "label": "Statement", "default": "Not done\nyet." },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Get yours" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "text", "id": "alt", "label": "Photo description", "default": "Black-and-white portrait, looking past the camera." }
+  ],
+  "presets": [{ "name": "Closing statement" }]
+}
+{% endschema %}

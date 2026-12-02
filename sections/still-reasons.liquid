@@ -1,0 +1,32 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-section so-wrap" style="border-top: 1px solid rgba(17,17,17,0.12)" aria-labelledby="so-h-{{ section.id }}">
+  {% render 'still-heading', text: section.settings.heading, id: hid, class: 'so-reasons-h' %}
+  <ul class="so-reasons">
+    {%- for block in section.blocks -%}
+      <li class="so-rv" style="--d: {{ forloop.index0 | times: 80 }}ms" {{ block.shopify_attributes }}>
+        <small>{{ forloop.index | prepend: '0' | slice: -2, 2 }}</small>
+        <h3>{{ block.settings.title }}</h3>
+        <p>{{ block.settings.text }}</p>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+<style>#shopify-section-{{ section.id }} .so-reasons-h { font-size: clamp(5.2rem, 6vw, 10rem); }</style>
+
+{% schema %}
+{
+  "name": "Reasons (4 columns)",
+  "tag": "div",
+  "settings": [
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "No can. No cup.\nNo water." }
+  ],
+  "blocks": [
+    { "type": "reason", "name": "Reason", "settings": [
+      { "type": "text", "id": "title", "label": "Title", "default": "No water." },
+      { "type": "text", "id": "text", "label": "Text", "default": "On the tongue, it dissolves." }
+    ] }
+  ],
+  "max_blocks": 8,
+  "presets": [{ "name": "Reasons (4 columns)", "blocks": [{ "type": "reason" }, { "type": "reason" }, { "type": "reason" }, { "type": "reason" }] }]
+}
+{% endschema %}

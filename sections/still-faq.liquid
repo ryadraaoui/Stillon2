@@ -1,0 +1,41 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-section so-bg-{{ section.settings.color }}" id="{{ section.settings.anchor | default: 'questions' }}" aria-labelledby="so-h-{{ section.id }}">
+  <div class="so-wrap so-grid-2" style="align-items:start">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      {% render 'still-heading', text: section.settings.heading, id: hid, class: 'so-faq-h' %}
+    </div>
+    <div class="so-acc so-acc--top">
+      {%- for block in section.blocks -%}
+        <details {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
+          <summary>{{ block.settings.question }}</summary>
+          <div class="rte">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+<style>#shopify-section-{{ section.id }} .so-faq-h { font-size: clamp(4.4rem, 5vw, 8rem); margin-top: 1.2rem; }</style>
+
+{% schema %}
+{
+  "name": "Questions",
+  "tag": "div",
+  "settings": [
+    { "type": "select", "id": "color", "label": "Background", "default": "ivory", "options": [
+      { "value": "ivory", "label": "Ivory" }, { "value": "white", "label": "White" }
+    ] },
+    { "type": "text", "id": "anchor", "label": "Anchor name", "default": "questions" },
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "Before you ask" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "Questions." },
+    { "type": "checkbox", "id": "open_first", "label": "Open the first question", "default": false }
+  ],
+  "blocks": [
+    { "type": "question", "name": "Question", "settings": [
+      { "type": "text", "id": "question", "label": "Question", "default": "How do I take it?" },
+      { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Peel the sachet open. Place one strip on your tongue. Let it dissolve. No water needed.</p>" }
+    ] }
+  ],
+  "presets": [{ "name": "Questions", "blocks": [{ "type": "question" }] }]
+}
+{% endschema %}

@@ -1,0 +1,40 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-section so-wrap" aria-labelledby="so-h-{{ section.id }}">
+  {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+  {% render 'still-heading', text: section.settings.heading, id: hid, class: 'so-steps-h' %}
+  <ol class="so-steps">
+    {%- for block in section.blocks -%}
+      <li class="so-rv" style="--d: {{ forloop.index0 | times: 80 }}ms" {{ block.shopify_attributes }}>
+        <div class="so-img" style="position:relative">
+          <span class="so-steps__n">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+          {% render 'still-image', image: block.settings.image, fallback: block.settings.fallback, alt: block.settings.alt, sizes: '(min-width: 750px) 30vw, 100vw' %}
+        </div>
+        <h3>{{ block.settings.title }}</h3>
+        <p>{{ block.settings.text }}</p>
+      </li>
+    {%- endfor -%}
+  </ol>
+</section>
+<style>#shopify-section-{{ section.id }} .so-steps-h { font-size: clamp(4.4rem, 5vw, 8rem); margin-top: 1.2rem; }</style>
+
+{% schema %}
+{
+  "name": "Steps (3 photos)",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "How it works" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "Peel. Place. ON." }
+  ],
+  "blocks": [
+    { "type": "step", "name": "Step", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Photo" },
+      { "type": "text", "id": "fallback", "label": "Built-in photo (file name)" },
+      { "type": "text", "id": "alt", "label": "Photo description" },
+      { "type": "text", "id": "title", "label": "Title", "default": "Peel." },
+      { "type": "text", "id": "text", "label": "Text", "default": "Open one sachet." }
+    ] }
+  ],
+  "max_blocks": 6,
+  "presets": [{ "name": "Steps (3 photos)", "blocks": [{ "type": "step" }, { "type": "step" }, { "type": "step" }] }]
+}
+{% endschema %}

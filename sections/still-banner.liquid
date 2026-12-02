@@ -1,0 +1,32 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-banner" aria-labelledby="so-h-{{ section.id }}">
+  <div class="so-banner__media">
+    <span class="m">{% render 'still-image', image: section.settings.image_mobile, fallback: 'still-pdp-lifestyle-cyclist.webp', alt: section.settings.alt, sizes: '100vw' %}</span>
+    <span class="d">{% render 'still-image', image: section.settings.image, fallback: 'still-pdp-lifestyle-cyclist-wide.webp', alt: section.settings.alt, sizes: '100vw' %}</span>
+    <div class="so-banner__shade"></div>
+  </div>
+  <div class="so-banner__body"><div class="so-wrap">
+    {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow" style="color:rgba(255,255,255,.7)">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    {% render 'still-heading', text: section.settings.heading, id: hid, tag: 'h2' %}
+    {%- if section.settings.text != blank -%}<div style="max-width:36ch;margin-top:1.2rem;font-size:1.6rem;color:rgba(255,255,255,.85)">{{ section.settings.text }}</div>{%- endif -%}
+    {%- if section.settings.button_label != blank -%}<a href="{{ section.settings.button_link | default: '#buy' }}" class="so-btn so-btn--ivory" style="margin-top:2.4rem">{{ section.settings.button_label }}</a>{%- endif -%}
+  </div></div>
+</section>
+
+{% schema %}
+{
+  "name": "Photo banner",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Wide photo (desktop)" },
+    { "type": "image_picker", "id": "image_mobile", "label": "Tall photo (phone)" },
+    { "type": "text", "id": "alt", "label": "Photo description", "default": "A cyclist at dawn, mid-ride." },
+    { "type": "text", "id": "eyebrow", "label": "Small line above" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "The day\nisn’t done." },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Photo banner" }]
+}
+{% endschema %}

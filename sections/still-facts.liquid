@@ -1,0 +1,46 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-section so-wrap" id="{{ section.settings.anchor | default: 'facts' }}" aria-labelledby="so-h-{{ section.id }}">
+  <div class="so-grid-2" style="align-items:start">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      {% render 'still-heading', text: section.settings.heading, id: hid, class: 'so-facts-h' %}
+      {%- if section.settings.text != blank -%}<div class="so-lead" style="margin-top:1.6rem;max-width:40ch;font-size:1.6rem">{{ section.settings.text }}</div>{%- endif -%}
+    </div>
+    <div>
+      <dl class="so-facts">
+        {%- for block in section.blocks -%}
+          <div {{ block.shopify_attributes }}><dd class="v">{{ block.settings.value }}</dd><dt class="k">{{ block.settings.label }}</dt></div>
+        {%- endfor -%}
+      </dl>
+      {%- if section.settings.details != blank -%}
+        <div class="so-acc" style="margin-top:1.6rem">
+          <details><summary>{{ section.settings.details_title }}</summary><div class="rte">{{ section.settings.details }}</div></details>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+<style>#shopify-section-{{ section.id }} .so-facts-h { font-size: clamp(4.4rem, 5vw, 8rem); margin-top: 1.2rem; }</style>
+
+{% schema %}
+{
+  "name": "Facts grid",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "anchor", "label": "Anchor name", "default": "facts" },
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "What’s inside" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "Every strip.\nAccounted for." },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "details_title", "label": "Details title", "default": "Ingredients, directions and warning" },
+    { "type": "richtext", "id": "details", "label": "Details" }
+  ],
+  "blocks": [
+    { "type": "fact", "name": "Fact", "settings": [
+      { "type": "text", "id": "value", "label": "Value", "default": "40 mg" },
+      { "type": "text", "id": "label", "label": "Label", "default": "Caffeine" }
+    ] }
+  ],
+  "max_blocks": 8,
+  "presets": [{ "name": "Facts grid", "blocks": [{ "type": "fact" }, { "type": "fact" }, { "type": "fact" }, { "type": "fact" }] }]
+}
+{% endschema %}

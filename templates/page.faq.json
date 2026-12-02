@@ -1,0 +1,104 @@
+{
+  "sections": {
+    "faq": {
+      "type": "still-faq",
+      "settings": {
+        "color": "ivory",
+        "anchor": "questions",
+        "eyebrow": "FAQ",
+        "heading": "Questions.",
+        "open_first": true
+      },
+      "blocks": {
+        "q-0": {
+          "type": "question",
+          "settings": {
+            "question": "What is Still ON.?",
+            "answer": "<p>Caffeine, without the can. A thin white strip that dissolves on your tongue, with 40 mg of caffeine and 40 mg of L-theanine, sealed in its own sachet.</p>"
+          }
+        },
+        "q-1": {
+          "type": "question",
+          "settings": {
+            "question": "Why a strip instead of coffee or an energy drink?",
+            "answer": "<p>Because sometimes you want the caffeine and not the drink. A strip needs no cup, no can and no mixing, it fits in a pocket, and the amount is printed on every sachet. Coffee and energy drinks are still coffee and energy drinks; this is a different format, not a verdict on them.</p>"
+          }
+        },
+        "q-2": {
+          "type": "question",
+          "settings": {
+            "question": "Do I need water?",
+            "answer": "<p>No. The directions are to place one strip on your tongue and let it dissolve.</p>"
+          }
+        },
+        "q-3": {
+          "type": "question",
+          "settings": {
+            "question": "How do I take it?",
+            "answer": "<p>Peel the sachet open. Place the strip on your tongue. Let it dissolve.</p>"
+          }
+        },
+        "q-4": {
+          "type": "question",
+          "settings": {
+            "question": "What is in one strip?",
+            "answer": "<p>Caffeine 40 mg, L-theanine 40 mg and vitamin B12 2.4 mcg. No sugar. The amounts are printed on the back of every sachet.</p>"
+          }
+        },
+        "q-5": {
+          "type": "question",
+          "settings": {
+            "question": "What does it taste like?",
+            "answer": "<p>Mint. One flavour, N°01.</p>"
+          }
+        },
+        "q-6": {
+          "type": "question",
+          "settings": {
+            "question": "How big is the sachet?",
+            "answer": "<p>5 × 7 cm, smaller than a credit card.</p>"
+          }
+        },
+        "q-7": {
+          "type": "question",
+          "settings": {
+            "question": "What comes in a box?",
+            "answer": "<p>30 strips, each sealed in its own sachet, in a 64 × 90 × 20.5 mm box.</p>"
+          }
+        },
+        "q-8": {
+          "type": "question",
+          "settings": {
+            "question": "How much caffeine is that?",
+            "answer": "<p>40 mg per strip. Do not exceed 2 strips in 24 hours (80 mg). Not recommended for children, people who are pregnant or nursing, or those sensitive to caffeine.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "q-0",
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4",
+        "q-5",
+        "q-6",
+        "q-7",
+        "q-8"
+      ]
+    },
+    "closer": {
+      "type": "still-closer",
+      "settings": {
+        "color": "pink",
+        "heading": "Not done\nyet.",
+        "button_label": "Get yours",
+        "button_link": "/#buy",
+        "alt": "Black-and-white portrait, looking past the camera."
+      }
+    }
+  },
+  "order": [
+    "faq",
+    "closer"
+  ]
+}

@@ -1,0 +1,37 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-section so-wrap so-bg-{{ section.settings.color }}" aria-labelledby="so-h-{{ section.id }}">
+  <div class="so-grid-2" style="align-items:center">
+    <div class="so-img so-rv"{% if section.settings.image_right %} style="order:2"{% endif %}>
+      {% render 'still-image', image: section.settings.image, fallback: section.settings.fallback, alt: section.settings.alt, sizes: '(min-width: 750px) 45vw, 100vw' %}
+    </div>
+    <div>
+      {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      {% render 'still-heading', text: section.settings.heading, id: hid, class: 'so-it-h' %}
+      {%- if section.settings.text != blank -%}<div class="so-lead" style="margin-top:1.6rem;max-width:40ch;font-size:1.6rem">{{ section.settings.text }}</div>{%- endif -%}
+      {%- if section.settings.button_label != blank -%}<a href="{{ section.settings.button_link | default: '#buy' }}" class="so-btn" style="margin-top:2.4rem">{{ section.settings.button_label }}</a>{%- endif -%}
+    </div>
+  </div>
+</section>
+<style>#shopify-section-{{ section.id }} .so-it-h { font-size: clamp(4.4rem, 5vw, 8rem); margin-top: 1.2rem; } #shopify-section-{{ section.id }} .so-img { aspect-ratio: 4 / 5; }</style>
+
+{% schema %}
+{
+  "name": "Photo + text",
+  "tag": "div",
+  "settings": [
+    { "type": "select", "id": "color", "label": "Background", "default": "ivory", "options": [
+      { "value": "ivory", "label": "Ivory" }, { "value": "white", "label": "White" }
+    ] },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "text", "id": "fallback", "label": "Built-in photo (file name)", "default": "still-pdp-sachet-hand.webp" },
+    { "type": "text", "id": "alt", "label": "Photo description" },
+    { "type": "checkbox", "id": "image_right", "label": "Photo on the right", "default": false },
+    { "type": "text", "id": "eyebrow", "label": "Small line above" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "Why a strip." },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Photo + text" }]
+}
+{% endschema %}

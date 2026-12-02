@@ -1,0 +1,39 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-drawer so-bg-ink so-section" data-so-drawer aria-labelledby="so-h-{{ section.id }}">
+  <div class="so-wrap">
+    {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    {% render 'still-heading', text: section.settings.heading, id: hid, class: 'so-drawer-h' %}
+    <div class="so-drawer__stage">
+      <div class="so-drawer__box">
+        <div class="so-drawer__traywrap">
+          <div class="so-drawer__tray">
+            {% render 'still-image', image: section.settings.tray, fallback: 'still-drawer-tray.webp', alt: '', sizes: '(min-width: 750px) 26vw, 40vw' %}
+            <p class="visually-hidden">{{ section.settings.tray_text }}</p>
+          </div>
+        </div>
+        <div class="so-drawer__sleeve">
+          {% render 'still-image', image: section.settings.sleeve, fallback: 'still-drawer-sleeve.webp', alt: section.settings.sleeve_alt, sizes: '(min-width: 750px) 34vw, 56vw' %}
+        </div>
+      </div>
+    </div>
+    {%- if section.settings.caption != blank -%}<p class="so-muted" style="max-width:46ch;margin:0 auto;font-size:1.5rem">{{ section.settings.caption }}</p>{%- endif -%}
+  </div>
+</section>
+<style>#shopify-section-{{ section.id }} .so-drawer-h { font-size: clamp(4.4rem, 4.2vw, 7rem); margin-top: 1.2rem; }</style>
+
+{% schema %}
+{
+  "name": "Box opening (drawer)",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "N°01 · The box" },
+    { "type": "text", "id": "heading", "label": "Headline", "default": "40 mg. No guesswork." },
+    { "type": "image_picker", "id": "sleeve", "label": "Sleeve image", "info": "Must be the same render as the drawer image." },
+    { "type": "text", "id": "sleeve_alt", "label": "Sleeve description", "default": "The Still ON. N°01 box: ivory sleeve, F— the ordinary." },
+    { "type": "image_picker", "id": "tray", "label": "Drawer image" },
+    { "type": "text", "id": "tray_text", "label": "Line printed in the drawer (for screen readers)", "default": "Printed inside the drawer: The day isn’t done." },
+    { "type": "text", "id": "caption", "label": "Caption", "default": "40 mg caffeine · 40 mg L-theanine · 2.4 mcg vitamin B12 · 0 g sugar, printed on every sachet. 30 strips per box." }
+  ],
+  "presets": [{ "name": "Box opening (drawer)" }]
+}
+{% endschema %}

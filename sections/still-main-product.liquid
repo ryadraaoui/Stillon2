@@ -1,0 +1,151 @@
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign p = section.settings.product | default: product
+  assign current = p.selected_or_first_available_variant
+  assign base = p.variants.first
+  assign base_boxes = base.title | split: ' ' | first | plus: 0
+  if base_boxes < 1
+    assign base_boxes = 1
+  endif
+  assign unit_price = base.price | divided_by: base_boxes
+  assign strips = section.settings.strips_per_box | default: 30
+  assign form_id = 'so-product-form-' | append: section.id
+-%}
+
+{%- if p != blank -%}
+<section class="so so-section" id="buy" data-so-product>
+  <div class="so-wrap so-buy">
+    {%- comment -%} Gallery: the product's own photos, or the built-in set until photos are added in Shopify. {%- endcomment -%}
+    <div class="so-gallery" data-so-gallery>
+      <div class="so-gallery__main" data-so-gallery-main>
+        {%- if p.media.size > 0 and section.settings.use_product_media -%}
+          {%- for media in p.media -%}
+            {%- if media.media_type == 'image' -%}
+              <div class="so-gallery__slide">{{ media | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 50vw, 100vw', widths: '600, 900, 1200, 1600', alt: media.alt }}</div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign shots = 'still-pdp-packshot.webp|still-pdp-box-open.webp|still-pdp-sachet-hand.webp|still-pdp-strip.webp|still-pdp-step-place.webp|still-box-back.webp' | split: '|' -%}
+          {%- assign alts = 'The Still ON. N°01 box, front.|The box open: the pink drawer with sachets inside.|A hand holding one sealed sachet.|One white strip, out of its sachet.|Placing a strip on the tongue.|The back of the box: supplement facts and warning.' | split: '|' -%}
+          {%- for s in shots -%}
+            <div class="so-gallery__slide{% if forloop.first or forloop.last %} so-gallery__slide--contain{% endif %}"><img src="{{ s | asset_url }}" width="1400" height="1738" alt="{{ alts[forloop.index0] }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}" decoding="async"></div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+      <div class="so-gallery__thumbs" role="tablist" aria-label="Photos" data-so-thumbs></div>
+      <div class="so-gallery__dots" aria-hidden="true" data-so-dots></div>
+    </div>
+
+    <div class="so-panel">
+      {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      {% render 'still-heading', text: p.title, tag: 'h1' %}
+      {%- if section.settings.subline != blank -%}<p style="margin:0.8rem 0 0;font-size:1.7rem;font-weight:700">{{ section.settings.subline }}</p>{%- endif -%}
+      {%- if section.settings.benefits != blank -%}
+        <ul class="so-benefits">
+          {%- assign lines = section.settings.benefits | newline_to_br | split: "<br />" -%}
+          {%- for l in lines -%}{%- assign l = l | strip -%}{%- if l != blank -%}<li>{{ l }}</li>{%- endif -%}{%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- unless p.has_only_default_variant -%}
+        <div class="so-bundles" role="radiogroup" aria-label="Choose a pack" data-so-bundles>
+          {%- for v in p.variants -%}
+            {%- liquid
+              assign boxes = v.title | split: ' ' | first | plus: 0
+              if boxes < 1
+                assign boxes = 1
+              endif
+              assign full = unit_price | times: boxes
+              assign save = full | minus: v.price
+              assign per_strip = v.price | divided_by: boxes | divided_by: strips
+              assign selected = false
+              if v.id == current.id
+                assign selected = true
+              endif
+            -%}
+            <button type="button" class="so-bundle" role="radio" aria-checked="{{ selected }}"
+              data-id="{{ v.id }}" data-price="{{ v.price | money }}" data-save="{% if save > 0 %}{{ save | money }}{% endif %}"
+              data-available="{{ v.available }}" data-label="{{ v.title | escape }}"{% unless v.available or section.settings.allow_preorder %} disabled{% endunless %}>
+              <span class="so-bundle__radio" aria-hidden="true"></span>
+              <span class="so-bundle__main">
+                <span class="so-bundle__name">{{ v.title | escape }}{% if save > 0 %}<span class="so-bundle__save">Save {{ save | money }}</span>{% endif %}</span>
+                <span class="so-bundle__sub">{{ boxes | times: strips }} strips · {{ per_strip | money }} per strip</span>
+              </span>
+              <span class="so-bundle__price">{{ v.price | money }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endunless -%}
+
+      <div class="so-price" data-so-price>
+        <strong data-so-price-value>{{ current.price | money }}</strong>
+        {%- liquid
+          assign cur_boxes = current.title | split: ' ' | first | plus: 0
+          if cur_boxes < 1
+            assign cur_boxes = 1
+          endif
+          assign cur_save = unit_price | times: cur_boxes | minus: current.price
+        -%}
+        <span class="is-save" data-so-save{% if cur_save <= 0 %} hidden{% endif %}>{% if cur_save > 0 %}You save {{ cur_save | money }}{% endif %}</span>
+      </div>
+
+      <product-form class="product-form" data-section-id="{{ section.id }}">
+        <div class="product-form__error-message-wrapper so-error" role="alert" hidden>
+          <span class="product-form__error-message"></span>
+        </div>
+        {%- form 'product', p, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form' -%}
+          <input type="hidden" name="id" value="{{ current.id }}" class="product-variant-id" data-so-variant>
+          <div class="so-addrow">
+            <div class="so-qty">
+              <button type="button" data-so-qty="-1" aria-label="Decrease quantity">−</button>
+              <input type="number" name="quantity" value="1" min="1" max="10" aria-label="Quantity" data-so-qty-input>
+              <button type="button" data-so-qty="1" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="submit" name="add" class="so-btn" data-so-add{% unless current.available or section.settings.allow_preorder %} disabled{% endunless %}>
+              <span>{%- if current.available or section.settings.allow_preorder -%}{{ section.settings.button_label }}{%- else -%}Sold out{%- endif -%}</span>
+              <span class="sold-out-message hidden">Sold out</span>
+              <div class="loading__spinner hidden">
+                <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg"><circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30"></circle></svg>
+              </div>
+            </button>
+          </div>
+        {%- endform -%}
+      </product-form>
+
+      {%- if section.settings.note != blank -%}<div class="so-note">{{ section.settings.note }}</div>{%- endif -%}
+      <nav class="so-anchors" aria-label="On this page">
+        <a href="#facts">What’s inside</a><a href="#facts">Directions &amp; warning</a><a href="#questions">Questions</a>
+      </nav>
+    </div>
+  </div>
+</section>
+
+<div class="so-sticky" data-so-sticky aria-hidden="true">
+  <a href="#buy" class="so-btn" tabindex="-1">{{ section.settings.button_label }} · <span data-so-sticky-price>{{ current.price | money }}</span></a>
+</div>
+{%- elsif request.design_mode -%}
+  <div class="so-wrap so-section"><p>Pick a product for this section.</p></div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "STILL ON product",
+  "tag": "div",
+  "class": "so-main-product",
+  "presets": [{ "name": "STILL ON product" }],
+  "settings": [
+    { "type": "paragraph", "content": "Pack options come from the product’s variants. Name them with the number of boxes first, like “1 box” and “2 boxes”. The saving is worked out from the first variant’s price." },
+    { "type": "product", "id": "product", "label": "Product", "info": "Only needed on the homepage. On a product page it shows that product." },
+    { "type": "checkbox", "id": "use_product_media", "label": "Use the product’s photos", "info": "Off, or while the product has no photos, the built-in STILL ON photos are shown.", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "N°01 · Mint · 30 strips" },
+    { "type": "text", "id": "subline", "label": "Line under the name", "default": "Caffeine, without the can." },
+    { "type": "textarea", "id": "benefits", "label": "Short lines (one per line)", "default": "40 mg caffeine + 40 mg L-theanine.\nNo water. On the tongue, it dissolves.\n0 g sugar. Each strip sealed in its own sachet." },
+    { "type": "number", "id": "strips_per_box", "label": "Strips per box", "default": 30 },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Add to cart" },
+    { "type": "checkbox", "id": "allow_preorder", "label": "Let people order when out of stock", "info": "Also turn on “Continue selling when out of stock” for the product in Shopify.", "default": false },
+    { "type": "richtext", "id": "note", "label": "Small note under the button", "default": "<p>Taxes and shipping calculated at checkout.</p>" }
+  ]
+}
+{% endschema %}

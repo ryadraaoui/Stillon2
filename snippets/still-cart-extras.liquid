@@ -1,0 +1,41 @@
+{%- comment -%}
+  STILL ON. cart drawer additions.
+  1. Free shipping bar: only when a threshold is set in Theme settings > STILL ON. cart. Leave it at 0 until the rule is live in Shopify.
+  2. "Make it two": when the cart holds exactly one single box of the chosen product, offer to swap it for the 2-box variant.
+{%- endcomment -%}
+{%- liquid
+  assign threshold = settings.so_free_ship_threshold | default: 0 | times: 100
+-%}
+{%- if threshold > 0 and cart.item_count > 0 -%}
+  {%- assign left = threshold | minus: cart.total_price -%}
+  {%- assign pct = cart.total_price | times: 100 | divided_by: threshold | at_most: 100 -%}
+  <div class="so-ship">
+    <p>{%- if left > 0 -%}{{ left | money }} away from free US shipping{%- else -%}Free US shipping unlocked{%- endif -%}</p>
+    <div class="so-ship__bar"><span style="transform: scaleX({{ pct | divided_by: 100.0 }})"></span></div>
+  </div>
+{%- endif -%}
+
+{%- assign up = settings.so_upsell_product -%}
+{%- if up != blank and up.variants.size > 1 and cart.item_count == 1 -%}
+  {%- liquid
+    assign single = up.variants[0]
+    assign double = up.variants[1]
+    assign line = null
+    for item in cart.items
+      if item.variant_id == single.id and item.quantity == 1
+        assign line = item
+      endif
+    endfor
+  -%}
+  {%- if line and double.available or line and settings.so_upsell_preorder -%}
+    {%- assign more = double.price | minus: single.price -%}
+    {%- assign save = single.price | times: 2 | minus: double.price -%}
+    <div class="so-upsell">
+      <div>
+        <p>Make it two.</p>
+        <p>Add a second box for {{ more | money }} more.{% if save > 0 %} Save {{ save | money }} versus two singles.{% endif %}</p>
+      </div>
+      <button type="button" data-so-upgrade data-from="{{ line.key }}" data-to="{{ double.id }}">Upgrade to {{ double.title | escape }}</button>
+    </div>
+  {%- endif -%}
+{%- endif -%}

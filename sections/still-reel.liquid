@@ -1,0 +1,72 @@
+{%- assign hid = 'so-h-' | append: section.id -%}
+<section class="so so-section" style="overflow:hidden" aria-labelledby="so-h-{{ section.id }}">
+  <div class="so-reel">
+    <div class="so-reel__title">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<p class="so-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+        {% render 'still-heading', text: section.settings.heading, id: hid, tag: 'h2' %}
+      </div>
+      {%- if section.settings.hint != blank -%}<p class="so-muted" style="font-size:1.3rem">{{ section.settings.hint }}</p>{%- endif -%}
+    </div>
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
+        {%- when 'photo' -%}
+          <figure class="so-reel__photo" {{ block.shopify_attributes }} style="margin:0">
+            {%- assign fb = block.settings.fallback | default: 'still-bw-cyclist.webp' -%}
+            {% render 'still-image', image: block.settings.image, fallback: fb, alt: block.settings.alt, sizes: '(min-width: 750px) 40vw, 80vw' %}
+            {%- if block.settings.caption != blank -%}<figcaption><b>{{ block.settings.number }}</b> {{ block.settings.caption }}</figcaption>{%- endif -%}
+          </figure>
+        {%- when 'card' -%}
+          <div class="so-reel__card so-bg-{{ block.settings.color }}" {{ block.shopify_attributes }}>
+            {%- if block.settings.image != blank or block.settings.fallback != blank -%}
+              <div style="flex:1;display:grid;place-items:center">{% render 'still-image', image: block.settings.image, fallback: block.settings.fallback, alt: '', sizes: '30vw', class: 'so-reel__cardimg' %}</div>
+            {%- endif -%}
+            {% render 'still-heading', text: block.settings.text, tag: 'p' %}
+            {%- if block.settings.small != blank -%}<span class="so-eyebrow" style="margin-top:1.2rem">{{ block.settings.small }}</span>{%- endif -%}
+          </div>
+      {%- endcase -%}
+    {%- endfor -%}
+    <div class="so-reel__end">
+      {% render 'still-heading', text: section.settings.end_text, tag: 'p', class: 'so-reel-end' %}
+      {%- if section.settings.button_label != blank -%}<a href="{{ section.settings.button_link | default: '#buy' }}" class="so-btn" style="align-self:flex-start">{{ section.settings.button_label }}</a>{%- endif -%}
+    </div>
+  </div>
+</section>
+<style>
+  #shopify-section-{{ section.id }} .so-reel-end { font-size: clamp(3.6rem, 3.6vw, 5.6rem); }
+  #shopify-section-{{ section.id }} .so-reel__cardimg { max-width: 60%; height: auto; transform: rotate(-8deg); }
+</style>
+
+{% schema %}
+{
+  "name": "Campaign reel",
+  "tag": "div",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small line above", "default": "Campaign 01" },
+    { "type": "textarea", "id": "heading", "label": "Headline", "default": "Not made\nto stop." },
+    { "type": "text", "id": "hint", "label": "Hint", "default": "Swipe →" },
+    { "type": "textarea", "id": "end_text", "label": "Closing line", "default": "Goes where you go. Fits in a pocket." },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Get yours" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    { "type": "photo", "name": "Photo", "settings": [
+      { "type": "image_picker", "id": "image", "label": "Photo" },
+      { "type": "text", "id": "fallback", "label": "Built-in photo (file name)", "info": "Used until you pick a photo." },
+      { "type": "text", "id": "alt", "label": "Description" },
+      { "type": "text", "id": "number", "label": "Number", "default": "01" },
+      { "type": "text", "id": "caption", "label": "Caption", "default": "Early start" }
+    ] },
+    { "type": "card", "name": "Text card", "settings": [
+      { "type": "select", "id": "color", "label": "Colour", "default": "white", "options": [
+        { "value": "white", "label": "White" }, { "value": "pink", "label": "Pink" }, { "value": "ink", "label": "Black" }, { "value": "ivory", "label": "Ivory" }
+      ] },
+      { "type": "image_picker", "id": "image", "label": "Image" },
+      { "type": "text", "id": "fallback", "label": "Built-in image (file name)" },
+      { "type": "textarea", "id": "text", "label": "Text", "default": "Small strip. Big attitude." },
+      { "type": "text", "id": "small", "label": "Small line" }
+    ] }
+  ],
+  "presets": [{ "name": "Campaign reel", "blocks": [{ "type": "photo" }, { "type": "card" }] }]
+}
+{% endschema %}
