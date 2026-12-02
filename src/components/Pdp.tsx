@@ -42,20 +42,19 @@ const STEPS: { src: StaticImageData; n: string; t: string; d: string; alt: strin
 ];
 
 /**
- * Strip vs coffee vs energy drinks. Format facts only: what each one is, never what it does to you. "Varies" where a
- * category genuinely varies (sugar, added L-theanine, caffeine per serving), so no competitor is misdescribed.
+ * Strip vs coffee vs energy drinks. Format advantages only (founder-approved list, Dec 2): what each one is, never what
+ * it does to you. No onset or jitters claims without test data.
  */
-type Mark = "yes" | "no" | "varies";
+type Mark = "yes" | "no";
 const COMPARE: { row: string; us: Mark; coffee: Mark; drink: Mark }[] = [
   { row: "No water, cup or can", us: "yes", coffee: "no", drink: "no" },
-  { row: "Fits in a pocket", us: "yes", coffee: "no", drink: "no" },
+  { row: "Fits in your pocket or wallet", us: "yes", coffee: "no", drink: "no" },
   { row: "Nothing to spill", us: "yes", coffee: "no", drink: "no" },
-  { row: "0 g sugar", us: "yes", coffee: "varies", drink: "varies" },
-  { row: "Same 40 mg caffeine, every serving", us: "yes", coffee: "varies", drink: "varies" },
-  { row: "With 40 mg L-theanine", us: "yes", coffee: "no", drink: "varies" },
+  { row: "Discreet: in a meeting, a class or on shift", us: "yes", coffee: "no", drink: "no" },
+  { row: "Goes through airport security, it’s not a liquid", us: "yes", coffee: "no", drink: "no" },
+  { row: "Fresh mint taste, no coffee breath", us: "yes", coffee: "no", drink: "yes" },
 ];
 function MarkIcon({ m, on }: { m: Mark; on?: boolean }) {
-  if (m === "varies") return <span className={`text-[11px] font-bold tracking-[0.06em] uppercase ${on ? "text-white" : "text-grey"}`}>Varies</span>;
   if (m === "no")
     return (
       <svg viewBox="0 0 16 16" className="h-4 w-4 text-ink/35" aria-label="No" role="img">
@@ -393,7 +392,6 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
                 })}
               </tbody>
             </table>
-            <p className="mt-4 text-[12px] text-grey">Coffee and energy drinks vary by brand and recipe. “Varies” means some do and some don’t.</p>
           </div>
         </div>
       </section>
