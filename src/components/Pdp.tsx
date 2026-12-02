@@ -346,7 +346,7 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
       {/* 2b. STRIP VS COFFEE VS ENERGY DRINKS */}
       <section className="bg-white" aria-labelledby="compare-h" data-testid="pdp-compare">
         <div className="wrap grid gap-10 py-16 md:grid-cols-[0.9fr_1.1fr] md:gap-16 md:py-24">
-          <div className="flex flex-col justify-between gap-8">
+          <div className="flex min-w-0 flex-col justify-between gap-8">
             <div>
               <p className="eyebrow text-grey">The difference</p>
               <h2 id="compare-h" className="display display-italic mt-3 text-[12vw] leading-[0.9] md:text-[clamp(40px,4.2vw,64px)]">
@@ -373,8 +373,8 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
             </div>
           </div>
 
-          <div className="-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] md:mx-0 md:px-0">
-            <table className="w-full min-w-[340px] border-separate border-spacing-0 text-left">
+          <div className="min-w-0 overflow-x-auto">
+            <table className="w-full border-separate border-spacing-0 text-left">
               <caption className="sr-only">Still ON. energy strips compared with coffee and energy drinks</caption>
               <thead>
                 <tr>
