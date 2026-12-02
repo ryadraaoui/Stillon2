@@ -41,6 +41,36 @@ const STEPS: { src: StaticImageData; n: string; t: string; d: string; alt: strin
   { src: stepOn, n: "03", t: "ON.", d: "It dissolves. No water needed.", alt: "The same woman, bag on her shoulder, ready to go." },
 ];
 
+/**
+ * Strip vs coffee vs energy drinks. Format facts only: what each one is, never what it does to you. "Varies" where a
+ * category genuinely varies (sugar, added L-theanine, caffeine per serving), so no competitor is misdescribed.
+ */
+type Mark = "yes" | "no" | "varies";
+const COMPARE: { row: string; us: Mark; coffee: Mark; drink: Mark }[] = [
+  { row: "No water, cup or can", us: "yes", coffee: "no", drink: "no" },
+  { row: "Fits in a pocket", us: "yes", coffee: "no", drink: "no" },
+  { row: "Nothing to spill", us: "yes", coffee: "no", drink: "no" },
+  { row: "0 g sugar", us: "yes", coffee: "varies", drink: "varies" },
+  { row: "Same 40 mg caffeine, every serving", us: "yes", coffee: "varies", drink: "varies" },
+  { row: "With 40 mg L-theanine", us: "yes", coffee: "no", drink: "varies" },
+];
+function MarkIcon({ m, on }: { m: Mark; on?: boolean }) {
+  if (m === "varies") return <span className={`text-[11px] font-bold tracking-[0.06em] uppercase ${on ? "text-white" : "text-grey"}`}>Varies</span>;
+  if (m === "no")
+    return (
+      <svg viewBox="0 0 16 16" className="h-4 w-4 text-ink/35" aria-label="No" role="img">
+        <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    );
+  return (
+    <span className={`grid h-7 w-7 place-items-center rounded-full ${on ? "bg-white text-pink" : "bg-ink/8 text-ink"}`}>
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-label="Yes" role="img">
+        <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
   const bag = useBag();
   const { state, buyable, offers, currency } = useShop();
@@ -294,6 +324,77 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* 2b. STRIP VS COFFEE VS ENERGY DRINKS */}
+      <section className="bg-white" aria-labelledby="compare-h" data-testid="pdp-compare">
+        <div className="wrap grid gap-10 py-16 md:grid-cols-[0.9fr_1.1fr] md:gap-16 md:py-24">
+          <div className="flex flex-col justify-between gap-8">
+            <div>
+              <p className="eyebrow text-grey">The difference</p>
+              <h2 id="compare-h" className="display display-italic mt-3 text-[12vw] leading-[0.9] md:text-[clamp(40px,4.2vw,64px)]">
+                Strip vs. the usual<span className="text-pink">.</span>
+              </h2>
+              <p className="mt-5 max-w-[38ch] text-[16px] leading-relaxed text-grey">Keep your coffee. This is for when a cup doesn’t fit: the commute, the gym floor, the second shift.</p>
+            </div>
+            <div className="flex items-center gap-4 rounded-[14px] border border-ink/10 bg-ivory p-3 pr-4" data-testid="compare-card">
+              <div className="relative h-[72px] w-[60px] flex-none overflow-hidden rounded-[8px] bg-[#efe9e1]">
+                <Image src={packshot} alt="" fill sizes="60px" className="object-cover" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-bold tracking-[0.08em] text-grey uppercase">{PRODUCT.number} · Mint</p>
+                <p className="text-[15px] font-black uppercase">Energy strips</p>
+                {buyable && <p className="text-[14px] font-bold tabular-nums">{money(offer.oneTimePrice, currency)}</p>}
+              </div>
+              {buyable ? (
+                <button type="button" onClick={add} disabled={bag.busy} className="btn btn-ink min-h-[48px] flex-none px-5 text-[13px]">
+                  {BUY_LABEL[state]}
+                </button>
+              ) : (
+                <a href="#buy" className="btn btn-ink min-h-[48px] flex-none px-5 text-[13px]">Get first access</a>
+              )}
+            </div>
+          </div>
+
+          <div className="-mx-[var(--gutter)] overflow-x-auto px-[var(--gutter)] md:mx-0 md:px-0">
+            <table className="w-full min-w-[340px] border-separate border-spacing-0 text-left">
+              <caption className="sr-only">Still ON. energy strips compared with coffee and energy drinks</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="w-[40%]"><span className="sr-only">Feature</span></th>
+                  <th scope="col" className="rounded-t-[14px] bg-pink px-2 pt-5 pb-4 text-center text-white">
+                    <span className="block whitespace-nowrap text-[14px] font-black italic md:text-[18px]">Still ON.</span>
+                    <span className="block text-[10px] font-bold tracking-[0.08em] uppercase opacity-80">Strips</span>
+                  </th>
+                  <th scope="col" className="px-2 pt-5 pb-4 text-center text-[11px] font-bold tracking-[0.08em] text-grey uppercase md:text-[12px]">Coffee</th>
+                  <th scope="col" className="px-2 pt-5 pb-4 text-center text-[11px] font-bold tracking-[0.08em] text-grey uppercase md:text-[12px]">Energy drinks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE.map((r, i) => {
+                  const last = i === COMPARE.length - 1;
+                  return (
+                    <tr key={r.row}>
+                      <th scope="row" className={`bg-ivory py-4 pr-2 pl-4 text-[13px] font-bold md:pl-6 md:text-[15px] ${i === 0 ? "rounded-tl-[14px]" : ""} ${last ? "rounded-bl-[14px]" : "border-b border-ink/8"}`}>
+                        {r.row}
+                      </th>
+                      <td className={`bg-pink px-2 text-center ${last ? "rounded-b-[14px]" : "border-b border-white/20"}`}>
+                        <span className="inline-grid place-items-center"><MarkIcon m={r.us} on /></span>
+                      </td>
+                      <td className={`px-2 text-center ${last ? "" : "border-b border-ink/8"}`}>
+                        <span className="inline-grid place-items-center"><MarkIcon m={r.coffee} /></span>
+                      </td>
+                      <td className={`px-2 text-center ${last ? "" : "border-b border-ink/8"}`}>
+                        <span className="inline-grid place-items-center"><MarkIcon m={r.drink} /></span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="mt-4 text-[12px] text-grey">Coffee and energy drinks vary by brand and recipe. “Varies” means some do and some don’t.</p>
+          </div>
         </div>
       </section>
 
