@@ -10,6 +10,7 @@ import { useBag } from "./Bag";
 import { WaitlistForm } from "./WaitlistForm";
 import { BUY_LABEL, PreorderNote, SHIPS, savingFor, useShop } from "./Preorder";
 import { RatingRow, Reviews } from "./Reviews";
+import { StripLayers, TongueLoop } from "./StripArt";
 import box3q from "@/assets/product/box-3q.webp";
 import boxBack from "@/assets/product/box-back.webp";
 import packshot from "@/assets/pdp/packshot.webp";
@@ -305,13 +306,29 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
         </div>
       </section>
 
+      {/* 1b. INSIDE ONE STRIP */}
+      <StripLayers />
+
       {/* 2. PEEL. PLACE. ON. */}
       <section aria-labelledby="steps-h" data-testid="pdp-steps">
         <div className="wrap py-16 md:py-24">
+          <div className="mb-12 grid items-center gap-8 md:mb-16 md:grid-cols-[0.9fr_1.1fr] md:gap-16" data-testid="pdp-loop">
+            <TongueLoop />
+            <div>
+              <p className="display display-italic text-[10vw] leading-[0.92] md:text-[clamp(34px,3.4vw,52px)]">
+                Out of gas. Nowhere to grab a coffee<span className="text-pink">.</span>
+              </p>
+              <ol className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14px] font-black tracking-[0.04em] uppercase md:text-[15px]">
+                <li><span className="text-pinkdeep">01</span> Place it.</li>
+                <li><span className="text-pinkdeep">02</span> Let it melt.</li>
+                <li><span className="text-pinkdeep">03</span> Back to it.</li>
+              </ol>
+            </div>
+          </div>
           <h2 id="steps-h" className="display display-italic text-[12vw] leading-[0.9] md:text-[clamp(40px,4.2vw,64px)]">
             Peel. Place. ON<span className="text-pink">.</span>
           </h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-3 md:gap-5">
+          <ol className="mt-8 grid gap-4 md:grid-cols-3 md:gap-5" data-testid="pdp-step-photos">
             {STEPS.map((x) => (
               <li key={x.n}>
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] bg-white">
