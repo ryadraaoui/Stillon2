@@ -7,6 +7,7 @@ import { DIRECTIONS, FORMULA, PRODUCT, SPEC_LINE } from "@/lib/site";
 import { track } from "@/lib/track";
 import { useCart } from "./Cart";
 import { useBag } from "./Bag";
+import Link from "next/link";
 import { WaitlistForm } from "./WaitlistForm";
 import boxOpen from "@/assets/product/box-open-3q.webp";
 
@@ -14,9 +15,9 @@ export { SHIPS };
 
 /** Shop state for any page: the launch state, Shopify's offers and currency (preview config without Shopify). */
 export function useShop() {
-  const { commerce } = useCart();
+  const { commerce, access } = useCart();
   const shop = commerce.mode === "shopify" ? commerce : null;
-  const state = launchState(commerce);
+  const state = launchState(commerce, access);
   const offers = (shop ? shop.offers : offerConfig.offers).filter((o) => o.oneTimePrice > 0);
   const currency = shop ? shop.currency : offerConfig.currency;
   const from = Math.min(...offers.map((o) => o.oneTimePrice));
@@ -133,6 +134,7 @@ export function BuyBlock({ source }: { source: string }) {
           <div className="mt-6 max-w-[560px]">
             <p className="mb-5 text-[16px] text-grey">{state === "sold_out" ? "This batch is gone. Leave your email and you’ll hear first when the next one is ready." : "Leave your email. You’ll hear first when pre-orders open, with the price."}</p>
             <WaitlistForm source={state === "sold_out" ? `${source}-sold-out` : source} tone="light" size="md" />
+            <p className="mt-3 text-[13px] text-grey">Have a code? <Link href="/access" className="link-u font-bold text-ink" data-testid="access-link">Enter it here</Link></p>
           </div>
         )}
         <p className="mt-5 border-t border-ink/12 pt-4 text-[12px] text-grey">

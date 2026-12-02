@@ -33,6 +33,9 @@ export function Footer() {
           <Link href="/shipping" className={l}>
             Shipping & returns
           </Link>
+          <Link href="/access" className={l}>
+            Access code
+          </Link>
           {SITE.contactEmail && (
             <a href={`mailto:${SITE.contactEmail}`} className={l}>
               Contact

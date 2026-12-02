@@ -23,10 +23,17 @@ const ASKED = (process.env.NEXT_PUBLIC_LAUNCH_STATE ?? "preorder").trim().toLowe
  */
 export const DEMO_SHOP = process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" && (process.env.NEXT_PUBLIC_DEMO_SHOP === "true" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview");
 
-export function launchState(commerce: Commerce): LaunchState {
-  if (commerce.mode !== "shopify") return DEMO_SHOP ? "preorder" : "waitlist";
+/**
+ * Access code (founder, 2026-12-02): the public site stays on the waitlist, and whoever enters the code on /access gets
+ * the full shop in that browser. Without Shopify that is the demo shop (no payment taken); with Shopify connected and
+ * NEXT_PUBLIC_LAUNCH_STATE=waitlist, it opens the real pre-order flow for code holders only.
+ */
+export const demoShop = (access: boolean) => DEMO_SHOP || access;
+
+export function launchState(commerce: Commerce, access = false): LaunchState {
+  if (commerce.mode !== "shopify") return demoShop(access) ? "preorder" : "waitlist";
   if (commerce.soldOut || ASKED === "sold_out") return "sold_out";
-  if (ASKED === "waitlist") return "waitlist";
+  if (ASKED === "waitlist") return access ? "preorder" : "waitlist";
   return ASKED === "available" ? "available" : "preorder";
 }
 /** Ships window for pre-orders, only if the founder set one. Never invented. */

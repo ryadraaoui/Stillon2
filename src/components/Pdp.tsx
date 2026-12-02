@@ -279,6 +279,7 @@ export function Pdp({ cancelled = false }: { cancelled?: boolean }) {
               <div>
                 <p className="mb-4 text-[15px] text-grey">{state === "sold_out" ? "Sold out for now. Leave your email and you’ll hear first when the next batch is ready." : "Get first access to the N°01 drop. Leave your email and we’ll tell you the moment pre-orders open, with the price."}</p>
                 <WaitlistForm source={state === "sold_out" ? "pdp-sold-out" : "pdp"} tone="light" size="md" />
+                <p className="mt-3 text-[13px] text-grey">Have a code? <Link href="/access" className="link-u font-bold text-ink" data-testid="access-link">Enter it here</Link></p>
               </div>
             )}
           </div>

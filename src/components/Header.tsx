@@ -27,7 +27,7 @@ const INTENT = 10; // accumulated px in one direction before reacting
  * Tone: each zone reads what is underneath it (data-nav-tone="dark" on dark/pink page elements) and sets its ink.
  */
 export function Header() {
-  const { commerce, qty, open } = useCart();
+  const { commerce, qty, open, access } = useCart();
   const [menu, setMenu] = useState(false);
   const pathname = usePathname();
   const shell = useRef<HTMLElement>(null);
@@ -37,7 +37,7 @@ export function Header() {
   const menuOpen = useRef(false);
   const live = commerce.mode === "live";
   const bag = useBag();
-  const state = launchState(commerce);
+  const state = launchState(commerce, access);
   const buyable = state === "preorder" || state === "available";
   // the cart is always one tap away once the shop is open (on ad pages, once it has something in it)
   const bagOn = buyable && (bag.count > 0 || !(pathname?.startsWith("/go/") || pathname === "/waitlist"));

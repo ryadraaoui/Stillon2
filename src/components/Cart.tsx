@@ -15,6 +15,10 @@ type Ctx = {
   isOpen: boolean;
   open: () => void;
   close: () => void;
+  /** true once a valid access code was entered in this browser (see /access) */
+  access: boolean;
+  unlock: () => void;
+  lock: () => void;
 };
 const CartCtx = createContext<Ctx | null>(null);
 /** The primary call to action: "Get early access" in prelaunch, "Get yours" once Shopify checkout is on. */
@@ -28,6 +32,7 @@ export const useCart = () => {
   return c;
 };
 const KEY = "stillon.cart.v1";
+export const ACCESS_KEY = "stillon.access";
 const MAX = 10;
 const clamp = (n: number) => Math.max(0, Math.min(MAX, Math.round(n)));
 
@@ -35,6 +40,13 @@ export function CartProvider({ commerce, children }: { commerce: Commerce; child
   const [qty, setQtyState] = useState(0);
   const [isOpen, setOpen] = useState(false);
   const loaded = useRef(false);
+  const [access, setAccess] = useState(false);
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read the access flag once, after mount
+      setAccess(localStorage.getItem(ACCESS_KEY) === "1");
+    } catch {}
+  }, []);
 
   useEffect(() => {
     try {
@@ -64,8 +76,21 @@ export function CartProvider({ commerce, children }: { commerce: Commerce; child
       isOpen,
       open: () => setOpen(true),
       close: () => setOpen(false),
+      access,
+      unlock: () => {
+        try {
+          localStorage.setItem(ACCESS_KEY, "1");
+        } catch {}
+        setAccess(true);
+      },
+      lock: () => {
+        try {
+          localStorage.removeItem(ACCESS_KEY);
+        } catch {}
+        setAccess(false);
+      },
     }),
-    [commerce, qty, isOpen],
+    [commerce, qty, isOpen, access],
   );
   return (
     <CartCtx.Provider value={value}>

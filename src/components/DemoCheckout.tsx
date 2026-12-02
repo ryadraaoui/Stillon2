@@ -19,11 +19,11 @@ export function DemoCheckout() {
   return (
     <section className="wrap min-h-[80svh] bg-ivory pt-[calc(var(--header-h)+48px)] pb-24 text-ink">
       <div className="mx-auto max-w-[560px]">
-        <p className="eyebrow text-pinkdeep">Preview only</p>
+        <p className="eyebrow text-pinkdeep">Demo only</p>
         <h1 className="display display-italic mt-3 text-[14vw] md:text-[4.4vw]">
           Demo checkout<span className="text-pink">.</span>
         </h1>
-        <p className="mt-4 text-[16px] text-grey">This preview isn’t connected to Shopify, so nothing is charged. Once the store is connected, the Checkout button opens Shopify’s secure checkout with this exact cart.</p>
+        <p className="mt-4 text-[16px] text-grey">The store isn’t connected to Shopify yet, so nothing is charged. Once the store is connected, the Checkout button opens Shopify’s secure checkout with this exact cart.</p>
         <div className="mt-8 border-y border-ink/15" data-testid="demo-summary">
           {lines.length ? (
             lines.map((l) => {

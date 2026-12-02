@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import Image from "next/image";
 import Link from "next/link";
 import { FREE_SHIPPING_US, money, offerConfig, type Interval, type OfferId, type PurchaseType } from "@/config/offers";
-import { DEMO_SHOP, launchState, SHIPS } from "@/config/launch";
+import { demoShop, launchState, SHIPS } from "@/config/launch";
 import { track } from "@/lib/track";
 import { readAttribution } from "@/lib/attribution";
 import { useCart } from "./Cart";
@@ -103,9 +103,9 @@ async function demoCall(body: Record<string, unknown>): Promise<ShopCart | null>
 }
 
 export function BagProvider({ children }: { children: React.ReactNode }) {
-  const { commerce } = useCart();
+  const { commerce, access } = useCart();
   const shop = commerce.mode === "shopify" ? commerce : null;
-  const demo = !shop && DEMO_SHOP;
+  const demo = !shop && demoShop(access);
   const send = demo ? demoCall : callShop;
   const [cart, setCart] = useState<ShopCart | null>(null);
   const [isOpen, setOpen] = useState(false);
@@ -189,11 +189,11 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 }
 
 function CartDrawer({ run }: { run: (fn: () => Promise<ShopCart | null>) => Promise<unknown> }) {
-  const { commerce } = useCart();
+  const { commerce, access } = useCart();
   const shop = commerce.mode === "shopify" ? commerce : null;
-  const demo = !shop && DEMO_SHOP;
+  const demo = !shop && demoShop(access);
   const call = demo ? demoCall : callShop;
-  const state = launchState(commerce);
+  const state = launchState(commerce, access);
   const { cart, isOpen, close, busy, error } = useBag();
   const panel = useRef<HTMLDivElement>(null);
   const offers = shop?.offers ?? (demo ? offerConfig.offers : []);
